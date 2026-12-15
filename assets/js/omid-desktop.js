@@ -424,14 +424,6 @@
       const cell=el('span','widget-tech');cell.append(skillMark(label),el('span','',label));logos.append(cell);
     }
     toolkit.append(logos);widgets.append(toolkit);
-    if((portfolio.experience||[]).length){
-      const career=button(undefined,'desktop-widget',()=>open('experience'));
-      career.append(el('span','widget-kicker','CAREER'),el('strong','widget-title','Experience'));
-      for(const role of portfolio.experience.slice(0,2)){
-        const line=el('span','widget-career'); line.append(el('strong','',role.company),el('small','',role.role));career.append(line);
-      }
-      widgets.append(career);
-    }
     const project=portfolio.projects?.[0];
     if(project){
       const featured=button(undefined,'desktop-widget widget-featured',()=>open('projects'));
@@ -440,14 +432,6 @@
       for(const technology of (project.technologies||[]).slice(0,3))tags.append(el('span','',technology));
       featured.append(tags,el('span','widget-link','Explore project ↗'));widgets.append(featured);
     }
-    const contact=button(undefined,'desktop-widget',()=>open('contact'));
-    contact.append(el('span','widget-kicker','LET’S CONNECT'),el('strong','widget-title','Open to opportunities'),el('span','widget-description','AI engineering · Data science'),el('span','widget-link','Get in touch ↗'));
-    widgets.append(contact);
-    const github=el('a','desktop-widget widget-github');
-    github.href=portfolio.profile?.github?.url||'https://github.com/omiderfanmanesh';
-    github.target='_blank';github.rel='noopener noreferrer';
-    github.append(el('span','widget-kicker','OPEN SOURCE'),el('strong','widget-title','GitHub'),el('span','widget-description','Explore repositories and recent contributions'),el('span','widget-link','View GitHub ↗'));
-    widgets.append(github);
     const articles=el('section','desktop-widget widget-articles');
     articles.append(el('span','widget-kicker','WRITING'),el('strong','widget-title','Latest articles'),el('span','widget-description','Technical notes and articles coming soon.'));
     widgets.append(articles);
@@ -467,6 +451,13 @@
     const welcome=sections.get('welcome');
     const heading=welcome.find(n=>n.tagName==='H1');
     if(heading)welcome.splice(welcome.indexOf(heading),0,portrait);
+    const availability=button(undefined,'desktop-availability',()=>open('contact'));
+    const statusDot=el('span','availability-dot');
+    statusDot.setAttribute('aria-hidden','true');
+    availability.append(statusDot,el('span','','Open to opportunities'));
+    const roleline=welcome.find(n=>n.classList.contains('roleline'));
+    if(roleline)welcome.splice(welcome.indexOf(roleline)+1,0,availability);
+    else welcome.push(availability);
     welcome.push(actions,evidence);
     const links=sections.get('welcome').find(node=>node.classList.contains('links'));
     if(links && sections.has('contact')) sections.get('contact').push(links.cloneNode(true));
