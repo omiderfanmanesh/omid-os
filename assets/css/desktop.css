@@ -365,7 +365,7 @@ body.visual-mode-on .visual-wrap .summary,.desktop-body .summary,.desktop-body p
 .widget-tags span {font:550 10px/1.3 system-ui,sans-serif;padding:4px 8px;border-radius:20px;background:#ffffffa8;border:1px solid #fff9}
 .widget-link {font:650 11px/1.4 system-ui,sans-serif;color:#0755bc;margin-top:auto;padding-top:5px}
 .widget-articles {cursor:default}
-.desktop-profile-photo {float:right;width:clamp(78px,9vw,128px);aspect-ratio:1;object-fit:cover;border-radius:24px;border:2px solid #fff;box-shadow:0 6px 20px #16395125;margin:0 0 12px 18px}
+.desktop-profile-photo {float:right;width:clamp(78px,9vw,128px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #fff;box-shadow:0 6px 20px #16395125;margin:0 0 12px 18px}
 .desktop-profile-photo[hidden] {display:none}
 @media(min-width:1250px) and (min-height:670px) {
   .desktop-window:not(.is-max) {width:min(870px,calc(100% - min(42%,520px) - 65px))}
