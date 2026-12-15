@@ -203,6 +203,126 @@
     }
     return [...nodes.filter(n=>!groups.includes(n)),grid];
   }
+
+  // Translate presentation only; keep application IDs and source CV data unchanged.
+  const fa = {
+  "Welcome": "خوش آمدید",
+  "Experience": "سوابق کاری",
+  "Projects": "پروژه‌ها",
+  "Skills": "مهارت‌ها",
+  "Education": "تحصیلات",
+  "Activities": "فعالیت‌ها",
+  "Certifications": "گواهینامه‌ها",
+  "Contact": "تماس",
+  "Terminal": "ترمینال",
+  "Desktop": "دسکتاپ",
+  "CV.pdf": "رزومه",
+  "Omid Erfanmanesh": "امید عرفان‌منش",
+  "AI Engineer • Data Scientist": "مهندس هوش مصنوعی • دانشمند داده",
+  "AI Engineer": "مهندس هوش مصنوعی",
+  "Data Scientist (Master’s Thesis)": "دانشمند داده (پایان‌نامه کارشناسی ارشد)",
+  "AI Team Member": "عضو تیم هوش مصنوعی",
+  "Download CV": "دانلود رزومه",
+  "Email": "ایمیل",
+  "Present": "اکنون",
+  "Live": "فعال",
+  "ENGINEERING TOOLKIT": "ابزارهای مهندسی",
+  "Technical stack": "فناوری‌ها",
+  "CAREER": "مسیر حرفه‌ای",
+  "FEATURED PROJECT": "پروژه منتخب",
+  "Explore project ↗": "مشاهده پروژه ↗",
+  "LET’S CONNECT": "ارتباط با من",
+  "Open to opportunities": "آماده همکاری",
+  "AI engineering · Data science": "مهندسی هوش مصنوعی · علم داده",
+  "Get in touch ↗": "تماس با من ↗",
+  "OPEN SOURCE": "متن‌باز",
+  "Explore repositories and recent contributions": "مشاهده مخازن و مشارکت‌های اخیر",
+  "View GitHub ↗": "مشاهده گیت‌هاب ↗",
+  "WRITING": "نوشته‌ها",
+  "Latest articles": "آخرین مقالات",
+  "Technical notes and articles coming soon.": "یادداشت‌ها و مقالات فنی به‌زودی منتشر می‌شوند.",
+  "Explore my work": "مشاهده پروژه‌ها",
+  "Career history": "سوابق کاری",
+  "Ask Omid AI  ↗": "از هوش مصنوعی امید بپرس ↗",
+  "Professional experience": "تجربه حرفه‌ای",
+  "Industrial AI & data": "هوش مصنوعی صنعتی و داده",
+  "Selected work": "نمونه کارها",
+  "Real engineering projects": "پروژه‌های واقعی مهندسی",
+  "Technical expertise": "تخصص فنی",
+  "AI, cloud & ML": "هوش مصنوعی، رایانش ابری و یادگیری ماشین",
+  "GenAI & LLMs": "هوش مصنوعی مولد و مدل‌های زبانی",
+  "ML & Data Science": "یادگیری ماشین و علم داده",
+  "Programming": "برنامه‌نویسی",
+  "Cloud & Data": "رایانش ابری و داده",
+  "MLOps & DevOps": "عملیات یادگیری ماشین و توسعه",
+  "M.Sc. Data Science and Engineering": "کارشناسی ارشد علم و مهندسی داده",
+  "B.Sc. Information Technology Engineering": "کارشناسی مهندسی فناوری اطلاعات",
+  "Polytechnic University of Turin": "دانشگاه پلی‌تکنیک تورین",
+  "Jahrom University": "دانشگاه جهرم",
+  "Milan, Italy": "میلان، ایتالیا",
+  "No matches found.": "نتیجه‌ای یافت نشد.",
+  "Search Omid OS…": "جستجو در امید OS…",
+  "Application": "برنامه",
+  "Open résumé": "باز کردن رزومه",
+  "AI-tailored resume view": "نمای رزومه متناسب با پرسش شما",
+  "Reset view": "بازنشانی نما",
+  "No public project listings available.": "پروژه عمومی برای نمایش موجود نیست.",
+  "AI Engineer with 4+ years of experience building and deploying production AI systems across Generative AI, RAG, AI agents, computer vision and data engineering. Experienced in taking AI solutions from proof of concept to production on Azure, with applications spanning engineering knowledge systems, industrial computer vision and modern data platforms. Strong focus on reliable, maintainable AI systems that deliver measurable value in real-world environments.": "مهندس هوش مصنوعی با بیش از چهار سال تجربه در ساخت و استقرار سامانه‌های عملیاتی هوش مصنوعی، شامل هوش مصنوعی مولد، RAG، عامل‌های هوشمند، بینایی ماشین و مهندسی داده. دارای تجربه انتقال راهکارها از اثبات مفهوم تا محیط عملیاتی Azure، در حوزه مدیریت دانش مهندسی، بینایی ماشین صنعتی و پلتفرم‌های مدرن داده. تمرکز بر سامانه‌های قابل اعتماد و نگهداری‌پذیر با ارزش قابل اندازه‌گیری در محیط واقعی.",
+  "Building AI solutions for engineering and manufacturing teams, with a current focus on Generative AI and modern data platforms.": "ساخت راهکارهای هوش مصنوعی برای تیم‌های مهندسی و تولید، با تمرکز بر هوش مصنوعی مولد و پلتفرم‌های مدرن داده.",
+  "Developing data pipelines and streaming applications on Azure Databricks using Apache Spark, Delta Lake and Event Hubs.": "توسعه خطوط پردازش داده و برنامه‌های جریان داده روی Azure Databricks با Apache Spark، Delta Lake و Event Hubs.",
+  "Designing LLM applications and AI agents to automate internal workflows and improve access to engineering knowledge.": "طراحی برنامه‌های مدل زبانی و عامل‌های هوشمند برای خودکارسازی فرایندهای داخلی و بهبود دسترسی به دانش مهندسی.",
+  "Working with software, data and domain experts to turn business requirements into production-ready AI solutions.": "همکاری با متخصصان نرم‌افزار، داده و حوزه تخصصی برای تبدیل نیازهای کسب‌وکار به راهکارهای عملیاتی هوش مصنوعی.",
+  "Contributing to the design of scalable data architectures using Unity Catalog and Azure services.": "مشارکت در طراحی معماری‌های مقیاس‌پذیر داده با Unity Catalog و خدمات Azure.",
+  "Shipped production AI systems for engineering knowledge and industrial computer vision.": "استقرار سامانه‌های عملیاتی هوش مصنوعی برای دانش مهندسی و بینایی ماشین صنعتی.",
+  "Shipped a RAG system on Azure used daily by ~50 engineers and operators to search 1,000 pages of technical, code and legal docs.": "استقرار سامانه RAG روی Azure برای استفاده روزانه حدود ۵۰ مهندس و اپراتور و جستجو در ۱۰۰۰ صفحه مستندات فنی، کد و حقوقی.",
+  "Built an advanced retrieval pipeline combining hybrid BM25 + vector search, reranking, query rewriting and chunk augmentation, plus a multi-agent workflow for complex cross-document queries.": "ساخت خط بازیابی پیشرفته شامل جستجوی ترکیبی BM25 و برداری، بازرتبه‌بندی، بازنویسی پرسش، غنی‌سازی قطعات متن و فرایند چندعاملی برای پرسش‌های پیچیده بین اسناد.",
+  "Set up an evaluation loop with DeepEval, curated test sets and user feedback, replacing ad-hoc releases with measurable iteration.": "راه‌اندازی چرخه ارزیابی با DeepEval، مجموعه آزمون‌های منتخب و بازخورد کاربران برای بهبود قابل اندازه‌گیری.",
+  "Built an agentic workflow on Claude Sonnet that writes unit tests, opens PRs and triggers CI, introducing automated testing in a codebase that had none.": "ساخت فرایند عامل‌محور با Claude Sonnet برای نوشتن آزمون واحد، ایجاد PR و اجرای CI در کدی که آزمون خودکار نداشت.",
+  "Built a document understanding pipeline (ingestion, OCR, LLM extraction, structured output) for invoice processing, removing manual data entry for the finance team.": "ساخت خط پردازش و درک اسناد شامل دریافت، OCR، استخراج با مدل زبانی و خروجی ساختاریافته برای پردازش فاکتورها و حذف ورود دستی داده تیم مالی.",
+  "Pushed adoption of MLOps practices (Docker, CI/CD, model versioning, experiment tracking) across LLM and classical ML work.": "ترویج روش‌های MLOps شامل Docker، CI/CD، نسخه‌بندی مدل و رهگیری آزمایش‌ها در پروژه‌های مدل زبانی و یادگیری ماشین کلاسیک.",
+  "Deployed a CV model for scrap detection on the production line (~250–300 images/day), replacing a licensed solution and saving ~€12k.": "استقرار مدل بینایی ماشین برای تشخیص ضایعات در خط تولید (حدود ۲۵۰ تا ۳۰۰ تصویر در روز)، جایگزینی راهکار دارای مجوز و صرفه‌جویی حدود ۱۲ هزار یورو.",
+  "Deployed a CV model for crack detection on pump surfaces, replacing manual inspection on the line.": "استقرار مدل بینایی ماشین برای تشخیص ترک سطح پمپ‌ها و جایگزینی بازرسی دستی خط تولید.",
+  "Trained a CNN for semantic segmentation to help UAVs identify safe emergency landing spots, then deployed it on a Jetson Nano, using pruning and quantization to fit the edge compute budget.": "آموزش شبکه عصبی کانولوشنی برای بخش‌بندی معنایی و تشخیص محل امن فرود اضطراری پهپاد، سپس استقرار روی Jetson Nano با هرس و کمّی‌سازی متناسب با محدودیت پردازشی.",
+  "Built training pipelines on AWS SageMaker and designed data cleaning and augmentation strategies to improve model robustness across varying lighting, terrain and weather conditions.": "ساخت خطوط آموزش روی AWS SageMaker و طراحی روش‌های پاک‌سازی و افزایش داده برای بهبود پایداری مدل در شرایط متنوع نور، زمین و آب‌وهوا.",
+  "A Telegram bot that answers student questions about Italian regional scholarships across all 20 regions.": "ربات تلگرام پاسخ‌گو به پرسش‌های دانشجویان درباره بورسیه‌های منطقه‌ای در هر ۲۰ منطقه ایتالیا.",
+  "Combines graph-based knowledge retrieval with a multi-agent setup and Tavily web search for facts that change year to year.": "ترکیب بازیابی دانش مبتنی بر گراف، معماری چندعاملی و جستجوی وب Tavily برای اطلاعات متغیر سالانه.",
+  "Built a Telegram bot (@ApplyGPTBot) for Italian regional scholarships.": "ساخت ربات تلگرام (@ApplyGPTBot) برای بورسیه‌های منطقه‌ای ایتالیا.",
+  "Split work across specialized agents (scholarship lookup, regional eligibility, live web research), reducing hallucinations and combining structured graph data with current sources.": "تقسیم کار میان عامل‌های تخصصی جستجوی بورسیه، شرایط منطقه‌ای و پژوهش زنده وب برای کاهش خطا و ترکیب داده ساختاریافته گراف با منابع روز.",
+  "Owned the full stack: data ingestion, graph construction, agent orchestration and Telegram interface.": "توسعه کل پشته شامل دریافت داده، ساخت گراف، هماهنگی عامل‌ها و رابط تلگرام.",
+  "Developed AI components for UAV autonomy (trajectory planning, obstacle detection, object recognition) using ROS, Gazebo and ArduPilot.": "توسعه اجزای هوش مصنوعی برای خودمختاری پهپاد شامل برنامه‌ریزی مسیر، تشخیص مانع و شناسایی اشیا با ROS، Gazebo و ArduPilot.",
+  "Developed AI components for UAV autonomy (trajectory planning, obstacle detection, and object recognition) using ROS, Gazebo, and ArduPilot.": "توسعه اجزای هوش مصنوعی برای خودمختاری پهپاد شامل برنامه‌ریزی مسیر، تشخیص مانع و شناسایی اشیا با ROS، Gazebo و ArduPilot.",
+  "Worked alongside aerospace, software, and controls teammates to integrate perception and planning modules into simulated and real flight workflows.": "همکاری با اعضای تیم هوافضا، نرم‌افزار و کنترل برای یکپارچه‌سازی ماژول‌های ادراک و برنامه‌ریزی در فرایندهای پرواز واقعی و شبیه‌سازی‌شده."
+};
+  let language='en';
+  try {language=localStorage.getItem('omid-language')==='fa'?'fa':'en'} catch {}
+  const translate = value => {
+    if(language!=='fa') return value;
+    if(Object.hasOwn(fa,value)) return fa[value];
+    return value.replace(/^(AI Engineer|Data Scientist \(Master’s Thesis\)|AI Team Member) — /,(_,role)=>fa[role]+' — ').replace(/ — Present$/, ' — اکنون').replace(/ • Live$/, ' • فعال').replace(/ • Milan, Italy$/, ' • میلان، ایتالیا');
+  };
+  function localize(container){
+    const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+      if(!node.parentElement || node.parentElement.closest('svg,script,style'))continue;
+      if(node.__omidOriginal===undefined)node.__omidOriginal=node.nodeValue;
+      const original=node.__omidOriginal;
+      const trimmed=original.trim();
+      if(trimmed)node.nodeValue=original.replace(trimmed,translate(trimmed));
+    }
+  }
+  function applyLanguage(){
+    document.documentElement.lang=language;
+    document.documentElement.dataset.language=language;
+    root.querySelectorAll('.desktop-body,.desktop-widget,.desktop-titlebar,.desktop-dock').forEach(localize);
+    if(language==='fa') root.querySelectorAll('.desktop-titlebar strong').forEach(n=>{const original=n.__omidTitle||(n.__omidTitle=n.textContent);n.textContent=translate(original.replace(/\\.app$/,''))});
+    else root.querySelectorAll('.desktop-titlebar strong').forEach(n=>{if(n.__omidTitle)n.textContent=n.__omidTitle});
+    const control=document.getElementById('desktop-language');
+    if(control){control.textContent=language==='fa'?'EN':'فارسی';control.setAttribute('aria-label',language==='fa'?'Switch to English':'تغییر زبان به فارسی')}
+    for(const id of ['mode-terminal','mode-visual']){const n=document.getElementById(id);if(n)n.textContent=translate(id==='mode-terminal'?'Terminal':'Desktop')}
+    const search=document.querySelector('.desktop-search-trigger');if(search)search.textContent=language==='fa'?'⌕ جستجو ⌘K':'⌕ Search ⌘K';
+  }
+
   let closeSpotlight=null;
   function showSpotlight() {
     if(!shell || !document.body.classList.contains('visual-mode-on') || closeSpotlight)return;
@@ -210,7 +330,7 @@
     const overlay=el('div','desktop-spotlight');
     const panel=el('div','desktop-search-panel');
     panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Search portfolio');
-    const input=el('input');input.type='search';input.placeholder='Search Omid OS…';input.setAttribute('aria-label','Search portfolio');
+    const input=el('input');input.type='search';input.placeholder=translate('Search Omid OS…');input.setAttribute('aria-label','Search portfolio');
     const results=el('div','desktop-search-results');results.setAttribute('aria-live','polite');
     panel.append(input,results);overlay.append(panel);shell.append(overlay);
     const background=[...shell.children].filter(n=>n!==overlay);
@@ -241,13 +361,13 @@
     let current=[];
     function filter(){
       const q=input.value.trim().toLowerCase();
-      current=entries.filter(e=>!q||[e.title,e.detail,e.search||''].join(' ').toLowerCase().includes(q)).slice(0,9);
+      current=entries.filter(e=>!q||[e.title,translate(e.title),e.detail,e.search||''].join(' ').toLowerCase().includes(q)).slice(0,9);
       results.replaceChildren();
-      if(!current.length){results.append(el('p','','No matches found.'));return;}
+      if(!current.length){results.append(el('p','',translate('No matches found.')));return;}
       for(const entry of current){
         const result=button(undefined,'',()=>select(entry));
         const text=el('span','',entry.title);text.append(el('small','',entry.detail));
-        result.append(icon(entry.id),text);results.append(result);
+        result.append(icon(entry.id),text);results.append(result);localize(result);
       }
     }
     input.addEventListener('input',filter);
@@ -286,7 +406,7 @@
     const search=button('⌕  Search   ⌘K','desktop-search-trigger',showSpotlight);
     search.setAttribute('aria-label','Search portfolio (Command or Control K)');
     clock=el('span','desktop-clock');
-    right.append(search,clock);
+    const lang=button('فارسی','desktop-language',()=>{language=language==='en'?'fa':'en';try{localStorage.setItem('omid-language',language)}catch{}applyLanguage();});lang.id='desktop-language';right.append(search,clock,lang);
     const header=document.getElementById('terminal-header');
     if(header)header.insertBefore(right,header.querySelector('.controls'));
     stage=el('div','desktop-stage');
@@ -357,7 +477,7 @@
     shell.append(stage,dock);
     root.replaceChildren(shell);
     if(!windows.has(front))front=[...windows.keys()].filter(k=>getState(k).open).sort((a,b)=>getState(b).z-getState(a).z)[0]||null;
-    updateClock();sync();
+    updateClock();sync();applyLanguage();
   }
   function updateClock() {
     if(clock)clock.textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit'}).format(new Date());
