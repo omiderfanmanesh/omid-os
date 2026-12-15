@@ -252,3 +252,7 @@ This site started from the excellent [`harungecit/terminal-portfolio`](https://g
 
 All original portfolio content (name, CV, professional data) belongs to Omid Erfanmanesh.
 Underlying implementation patterns retain the license terms of the original repository.
+
+## Desktop artwork attribution
+
+App artwork: WhiteSur Icon Theme (GPL-3.0). Technology logos: Devicon (MIT). Wallpaper: Morskie Oko from elementary OS wallpapers, Unsplash license. Source URLs and license notices are in `assets/art/`. The Apple-inspired glass implementation is CSS-based, not Apple’s proprietary renderer.

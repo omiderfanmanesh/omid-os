@@ -5,6 +5,9 @@
   const root = document.getElementById('visual-content');
   if (!root) return;
   const portfolio = window.OMID_OS?.portfolio || {};
+  const appArt = window.OMID_WHITESUR || {};
+  const techArt = window.OMID_DEVICON || {};
+  const svgData = svg => 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   const icons = {
     welcome:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
     experience:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-11 0v2h4v-2"/>',
@@ -19,7 +22,7 @@
   };
   const names = {welcome:'Welcome',experience:'Experience',projects:'Projects',skills:'Skills',education:'Education',activities:'Activities',certifications:'Certifications',contact:'Contact',terminal:'Terminal',cv:'CV.pdf'};
   const tones = {welcome:'slate',experience:'gold',projects:'blue',skills:'violet',education:'green',activities:'violet',certifications:'gold',contact:'blue',terminal:'terminal',cv:'pdf'};
-  const state = new Map([['welcome',{open:true,x:24,y:12,max:false,z:2}]]);
+  const state = new Map([['welcome',{open:true,x:44,y:28,max:false,z:2}]]);
   let z = 2, front = 'welcome', stage, dock, shell, windows = new Map(), clock;
   const mobile = () => window.matchMedia('(max-width:680px)').matches;
   const el = (tag, cls, text) => {
@@ -32,7 +35,11 @@
     const n = el('span','desktop-icon');
     n.dataset.tone = tones[id] || 'slate';
     n.setAttribute('aria-hidden','true');
-    n.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';
+    if (appArt[id]) {
+      n.classList.add('app-art');
+      const img = el('img'); img.src = svgData(appArt[id]); img.alt = ''; img.draggable = false;
+      n.append(img);
+    } else n.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';
     return n;
   }
   function button(label, cls, fn) {
@@ -164,7 +171,13 @@
     [/vision/i,'CV','#e1efff','#306ba4'],
     [/model|experiment|monitor|ci\/cd/i,'↻','#e1f3eb','#2b7766']
   ];
+  const logoMap = [[/^python/i,'python'],[/docker/i,'docker'],[/azure/i,'azure'],[/pytorch/i,'pytorch'],[/tensorflow/i,'tensorflow'],[/mongodb/i,'mongodb'],[/apache spark|^spark/i,'apachespark'],[/^git$/i,'git'],[/c\+\+/i,'cplusplus'],[/^bash/i,'bash'],[/mysql/i,'mysql'],[/ms sql server|microsoft sql/i,'microsoftsqlserver'],[/scikit.learn/i,'scikitlearn'],[/ci\/cd/i,'azuredevops']];
   function skillMark(label) {
+    const logo = logoMap.find(([pattern])=>pattern.test(label))?.[1];
+    if (logo && techArt[logo]) {
+      const mark=el('span','tech-symbol tech-logo'); mark.setAttribute('aria-hidden','true');
+      const img=el('img'); img.src=svgData(techArt[logo]); img.alt=''; img.draggable=false; mark.append(img); return mark;
+    }
     const found=techMarks.find(m=>m[0].test(label));
     const mark=el('span','tech-symbol',found?.[1]||label.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase());
     mark.setAttribute('aria-hidden','true');
@@ -201,6 +214,8 @@
     const results=el('div','desktop-search-results');results.setAttribute('aria-live','polite');
     panel.append(input,results);overlay.append(panel);shell.append(overlay);
     const background=[...shell.children].filter(n=>n!==overlay);
+    const header = document.getElementById('terminal-header');
+    if (header) header.inert = true;
     background.forEach(n=>n.inert=true);
     const entries=[];
     for(const [id,w] of windows){
@@ -213,7 +228,7 @@
     }
     entries.push({id:'terminal',title:'Terminal',detail:'Ask Omid AI'},{id:'cv',title:'CV.pdf',detail:'Open résumé'});
     function close(){
-      overlay.remove();background.forEach(n=>n.inert=false);closeSpotlight=null;
+      overlay.remove();background.forEach(n=>n.inert=false);if(header)header.inert=false;closeSpotlight=null;
       if(previous instanceof HTMLElement&&previous.isConnected)previous.focus();
     }
     closeSpotlight=close;
@@ -266,18 +281,38 @@
       sections.get(id).push(child);
     }
     shell=el('div','desktop-shell');
-    const menu=el('div','desktop-menubar');
-    const menuName=el('strong','','Omid Erfanmanesh  /  Workspace');
-    clock=el('span','desktop-clock');
-    const right=el('div','desktop-menu-right');
-    const search=button('⌕ Search  ⌘K','desktop-search-trigger',showSpotlight);
+    const oldTools=document.getElementById('desktop-menu-tools'); oldTools?.remove();
+    const right=el('div','desktop-menu-right'); right.id='desktop-menu-tools';
+    const search=button('⌕  Search   ⌘K','desktop-search-trigger',showSpotlight);
     search.setAttribute('aria-label','Search portfolio (Command or Control K)');
-    right.append(search,clock);menu.append(menuName,right);
+    clock=el('span','desktop-clock');
+    right.append(search,clock);
+    const header=document.getElementById('terminal-header');
+    if(header)header.insertBefore(right,header.querySelector('.controls'));
     stage=el('div','desktop-stage');
     const shortcuts=el('nav','desktop-shortcuts');
     shortcuts.setAttribute('aria-label','Desktop applications');
     for(const key of [...sections.keys(),'terminal','cv'])shortcuts.append(launcher(key,'desktop-shortcut'));
     stage.append(shortcuts);
+    const widgets=el('aside','desktop-widgets'); widgets.setAttribute('aria-label','Portfolio highlights');
+    const toolkit=button(undefined,'desktop-widget',()=>open('skills'));
+    toolkit.append(el('span','widget-kicker','ENGINEERING TOOLKIT'),el('strong','widget-title','Technical stack'));
+    const logos=el('div','widget-logos');
+    const verifiedSkills=Object.values(portfolio.skills||{}).flatMap(g=>g.items||[]);
+    for(const [label,match] of [['Python',/^Python/i],['Docker',/^Docker/i],['Azure',/Microsoft Azure/i],['PyTorch',/^PyTorch/i],['Apache Spark',/Apache Spark/i],['Git',/^Git$/i]]){
+      if(!verifiedSkills.some(s=>match.test(s)))continue;
+      const cell=el('span','widget-tech');cell.append(skillMark(label),el('span','',label));logos.append(cell);
+    }
+    toolkit.append(logos);widgets.append(toolkit);
+    if((portfolio.experience||[]).length){
+      const career=button(undefined,'desktop-widget',()=>open('experience'));
+      career.append(el('span','widget-kicker','CAREER'),el('strong','widget-title','Experience'));
+      for(const role of portfolio.experience.slice(0,2)){
+        const line=el('span','widget-career'); line.append(el('strong','',role.company),el('small','',role.role));career.append(line);
+      }
+      widgets.append(career);
+    }
+    stage.append(widgets);
     windows=new Map();
     const actions=el('div','desktop-intro-actions');
     actions.append(button('Explore my work','desktop-primary',()=>open('projects')),button('Career history','desktop-secondary',()=>open('experience')),button('Ask Omid AI  ↗','desktop-secondary',()=>open('terminal')));
@@ -293,7 +328,7 @@
     dock=el('nav','desktop-dock');
     dock.setAttribute('aria-label','Application dock');
     for(const key of ['welcome','experience','projects','skills','education','terminal','cv','contact'])if(sections.has(key)||key==='terminal'||key==='cv')dock.append(launcher(key,''));
-    shell.append(menu,stage,dock,el('div','desktop-watermark','OMID/OS  •  WORKSPACE'));
+    shell.append(stage,dock);
     root.replaceChildren(shell);
     if(!windows.has(front))front=[...windows.keys()].filter(k=>getState(k).open).sort((a,b)=>getState(b).z-getState(a).z)[0]||null;
     updateClock();sync();
