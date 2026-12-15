@@ -142,10 +142,119 @@
     });
     windows.set(id,w);stage.append(w);
   }
+
+  // Local vector marks and monograms keep the visual stack self-contained.
+  const techMarks=[
+    [/python/i,'Py','#e2effd','#306998','<path fill="#3776ab" d="M12 2c-5 0-5 2-5 5h6v2H5c-3 0-4 2-4 5s2 5 5 5h2v-5c0-2 2-4 4-4h5V6c0-3-2-4-5-4Z"/><circle fill="#fff" cx="10" cy="5" r="1"/><path fill="#ffd343" d="M12 22c5 0 5-2 5-5h-6v-2h8c3 0 4-2 4-5s-2-5-5-5h-2v5c0 2-2 4-4 4H7v4c0 3 2 4 5 4Z"/><circle fill="#fff" cx="14" cy="19" r="1"/>'],
+    [/docker/i,'DK','#e3f3ff','#1688ca','<g fill="#1688ca"><path d="M2 12h15c2 0 2-2 3-4l1 2 2 1-3 3c-2 6-7 7-11 7-4 0-7-3-7-9Z"/><path d="M4 8h3v3H4zm4 0h3v3H8zm4 0h3v3h-3zm-4-4h3v3H8zm4 0h3v3h-3zm4 4h3v3h-3z"/></g>'],
+    [/^git$/i,'Git','#fff0e9','#e34c26','<rect x="4" y="4" width="16" height="16" rx="2" transform="rotate(45 12 12)" fill="#e34c26"/><path d="m8 6 8 8m-4-4v8" stroke="#fff" stroke-width="1.8" fill="none"/><g fill="#fff"><circle cx="8" cy="6" r="1.8"/><circle cx="16" cy="14" r="1.8"/><circle cx="12" cy="18" r="1.8"/></g>'],
+    [/azure/i,'Az','#e1efff','#0875ce','<path fill="#147bd1" d="M9 2h7L7 22H1z"/><path fill="#2499e8" d="M17 3 23 22H7l4-5h6l-4-8z"/>'],
+    [/pytorch/i,'PT','#fff0e9','#ed4d2c','<path d="M15 4 6 13a6.5 6.5 0 1 0 9-9" fill="none" stroke="#ed4d2c" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="3" r="1.6" fill="#ed4d2c"/>'],
+    [/tensorflow/i,'TF','#fff2dd','#e88b11','<path fill="#e88b11" d="m12 2 10 5v5l-8-4v14l-4-2V8l-8 4V7z"/><path fill="#ffb143" d="m14 13 5 2v4l-5-2z"/>'],
+    [/mongodb/i,'DB','#e1f6e8','#198b4c','<path fill="#198b4c" d="M12 1C9 7 5 9 5 14c0 4 3 6 7 8 4-2 7-4 7-8 0-5-4-7-7-13Z"/><path d="M12 8v15" stroke="#fff" stroke-width="1" opacity=".8"/>'],
+    [/spark/i,'SP','#fff0e2','#e87816','<path fill="#e87816" d="m12 1 3 8 8-2-6 7 2 8-7-5-7 5 2-8-6-7 8 2z"/>'],
+    [/sql|retrieval/i,'DB','#e6effc','#3965a6','<g fill="none" stroke="#3965a6" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></g>'],
+    [/c\+\+/i,'C++','#e6edff','#315a9f'],
+    [/bash/i,'>_','#e1f2eb','#28775a'],
+    [/langchain/i,'LC','#e1f4ec','#24795f'],
+    [/claude/i,'✳','#fff1e5','#a9502b'],
+    [/cohere/i,'Co','#f0e9fc','#6f56a9'],
+    [/scikit/i,'SK','#fff1de','#ad6b19'],
+    [/rag|agent|llm|gpt|rerank|query/i,'✦','#eee8ff','#6d50b4'],
+    [/vision/i,'CV','#e1efff','#306ba4'],
+    [/model|experiment|monitor|ci\/cd/i,'↻','#e1f3eb','#2b7766']
+  ];
+  function skillMark(label) {
+    const found=techMarks.find(m=>m[0].test(label));
+    const mark=el('span','tech-symbol',found?.[1]||label.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase());
+    mark.setAttribute('aria-hidden','true');
+    if(found){
+      mark.style.backgroundColor=found[2];mark.style.color=found[3];
+      if(found[4])mark.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+found[4]+'</svg>';
+    }
+    return mark;
+  }
+  function decorateSkills(nodes) {
+    const groups=nodes.filter(n=>n.classList.contains('skill-group'));
+    if(!groups.length)return nodes;
+    const grid=el('div','desktop-skill-grid');
+    for(const g of groups){
+      const h=g.querySelector('h3');
+      if(h){
+        const label=h.textContent;
+        const id=/cloud|data/i.test(label)?'projects':/program/i.test(label)?'terminal':/mlops/i.test(label)?'experience':/ml/i.test(label)?'activities':'skills';
+        h.prepend(icon(id));
+      }
+      g.querySelectorAll('.chip').forEach(chip=>chip.prepend(skillMark(chip.textContent)));
+      grid.append(g);
+    }
+    return [...nodes.filter(n=>!groups.includes(n)),grid];
+  }
+  let closeSpotlight=null;
+  function showSpotlight() {
+    if(!shell || !document.body.classList.contains('visual-mode-on') || closeSpotlight)return;
+    const previous=document.activeElement;
+    const overlay=el('div','desktop-spotlight');
+    const panel=el('div','desktop-search-panel');
+    panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Search portfolio');
+    const input=el('input');input.type='search';input.placeholder='Search Omid OS…';input.setAttribute('aria-label','Search portfolio');
+    const results=el('div','desktop-search-results');results.setAttribute('aria-live','polite');
+    panel.append(input,results);overlay.append(panel);shell.append(overlay);
+    const background=[...shell.children].filter(n=>n!==overlay);
+    background.forEach(n=>n.inert=true);
+    const entries=[];
+    for(const [id,w] of windows){
+      entries.push({id,title:names[id],detail:'Application',node:null});
+      if(!['experience','projects','skills','education','certifications','activities'].includes(id))continue;
+      for(const node of w.querySelectorAll('.card,.skill-group')){
+        const h=node.querySelector('h3');
+        if(h)entries.push({id,title:h.textContent.trim(),detail:names[id],node,search:node.textContent});
+      }
+    }
+    entries.push({id:'terminal',title:'Terminal',detail:'Ask Omid AI'},{id:'cv',title:'CV.pdf',detail:'Open résumé'});
+    function close(){
+      overlay.remove();background.forEach(n=>n.inert=false);closeSpotlight=null;
+      if(previous instanceof HTMLElement&&previous.isConnected)previous.focus();
+    }
+    closeSpotlight=close;
+    function select(entry){
+      close();
+      if(entry.id==='cv'){window.open(portfolio.links?.cv||'/assets/cv/Omid_Erfanmanesh_CV.pdf','_blank','noopener');return;}
+      open(entry.id);
+      if(entry.node)entry.node.scrollIntoView({block:'start',behavior:'auto'});
+    }
+    let current=[];
+    function filter(){
+      const q=input.value.trim().toLowerCase();
+      current=entries.filter(e=>!q||[e.title,e.detail,e.search||''].join(' ').toLowerCase().includes(q)).slice(0,9);
+      results.replaceChildren();
+      if(!current.length){results.append(el('p','','No matches found.'));return;}
+      for(const entry of current){
+        const result=button(undefined,'',()=>select(entry));
+        const text=el('span','',entry.title);text.append(el('small','',entry.detail));
+        result.append(icon(entry.id),text);results.append(result);
+      }
+    }
+    input.addEventListener('input',filter);
+    panel.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){e.preventDefault();close();return;}
+      if(e.key==='Enter'&&e.target===input&&current.length){e.preventDefault();select(current[0]);return;}
+      if(e.key==='ArrowDown'&&e.target===input){e.preventDefault();results.querySelector('button')?.focus();return;}
+      if(e.key==='Tab'){
+        const focusable=[input,...results.querySelectorAll('button')];
+        if(e.shiftKey&&document.activeElement===input){e.preventDefault();focusable.at(-1)?.focus();}
+        else if(!e.shiftKey&&document.activeElement===focusable.at(-1)){e.preventDefault();input.focus();}
+      }
+    });
+    overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+    filter();input.focus();
+  }
+
   function render() {
     // The existing controller owns facts, relevance ranking, escaping and reset.
     // Move its original nodes into windows instead of duplicating the CV.
     if(!root.querySelector(':scope > h1')) return;
+    if(closeSpotlight)closeSpotlight();
     const sections=new Map([['welcome',[]]]);
     let id='welcome';
     for(const child of [...root.children]){
@@ -158,9 +267,12 @@
     }
     shell=el('div','desktop-shell');
     const menu=el('div','desktop-menubar');
-    const menuName=el('strong','','Personal workspace  /  Omid Erfanmanesh');
+    const menuName=el('strong','','Omid Erfanmanesh  /  Workspace');
     clock=el('span','desktop-clock');
-    menu.append(menuName,clock);
+    const right=el('div','desktop-menu-right');
+    const search=button('⌕ Search  ⌘K','desktop-search-trigger',showSpotlight);
+    search.setAttribute('aria-label','Search portfolio (Command or Control K)');
+    right.append(search,clock);menu.append(menuName,right);
     stage=el('div','desktop-stage');
     const shortcuts=el('nav','desktop-shortcuts');
     shortcuts.setAttribute('aria-label','Desktop applications');
@@ -177,7 +289,7 @@
     sections.get('welcome').push(actions,evidence);
     const links=sections.get('welcome').find(node=>node.classList.contains('links'));
     if(links && sections.has('contact')) sections.get('contact').push(links.cloneNode(true));
-    for(const [key,nodes] of sections)windowFor(key,nodes);
+    for(const [key,nodes] of sections)windowFor(key,key==='skills'?decorateSkills(nodes):nodes);
     dock=el('nav','desktop-dock');
     dock.setAttribute('aria-label','Application dock');
     for(const key of ['welcome','experience','projects','skills','education','terminal','cv','contact'])if(sections.has(key)||key==='terminal'||key==='cv')dock.append(launcher(key,''));
@@ -190,6 +302,7 @@
     if(clock)clock.textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit'}).format(new Date());
   }
   document.addEventListener('omid:visual-rendered',render);
+  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&document.body.classList.contains('visual-mode-on')){e.preventDefault();if(closeSpotlight)closeSpotlight();else showSpotlight();}});
   window.addEventListener('resize',()=>{if(shell)sync()});
   document.getElementById('mode-visual')?.addEventListener('click',()=>requestAnimationFrame(()=>{if(shell)sync()}));
   setInterval(updateClock,30000);
