@@ -10,11 +10,12 @@ This project is an incremental transformation of the original [`harungecit/termi
 
 ## What it is
 
-- Full-screen XTerm.js terminal as the primary interface.
+- Desktop-inspired portfolio as the default interface, with draggable app windows, shortcuts and a dock.
+- Original full-screen XTerm.js terminal, accessible from the desktop or header, with AI and all original commands.
 - Portfolio content is generated from Omid's CV (`reference/OErfanmaneshCV.pdf`) and stored in `assets/data/portfolio.js`.
 - AI assistant (Omid AI) uses Ollama Cloud and answers from verified portfolio context.
 - AI questions tailor the Visual resume by ranking relevant CV-backed evidence first.
-- Optional visual mode for recruiters, mobile users and accessibility.
+- Responsive desktop mode for recruiters, mobile users and accessibility. On narrow screens, apps use one window at a time.
 - Responsive, accessible and SEO-friendly.
 
 ## Live commands
@@ -209,7 +210,7 @@ Add secrets through the Netlify dashboard rather than placing them directly in s
 - a dedicated `dist/` publish directory
 - security headers and revalidating asset caching
 
-## AI-tailored Visual resume
+## AI-tailored Desktop resume
 
 When a visitor asks Omid AI a question, OMID/OS updates the Visual tab locally:
 
@@ -225,6 +226,8 @@ The model never writes resume facts into the page. Personalization only ranks ex
 ```text
 index.html                shell + SEO + visual mode
 assets/css/omid-os.css    green CRT theme
+assets/css/desktop.css    desktop workspace theme
+assets/js/omid-desktop.js desktop window manager and dock
 assets/data/portfolio.js  single source of truth
 assets/js/omid-terminal.js terminal logic, commands, AI client
 assets/cv/                public CV PDF
