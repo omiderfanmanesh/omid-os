@@ -11,6 +11,7 @@ const publicPaths = [
     'sitemap.xml',
     'assets/css/omid-os.css',
     'assets/css/desktop.css',
+    'assets/art',
     'assets/data/portfolio.js',
     'assets/js/omid-terminal.js',
     'assets/js/omid-desktop.js',
