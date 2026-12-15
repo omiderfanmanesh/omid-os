@@ -10,7 +10,7 @@ This project is an incremental transformation of the original [`harungecit/termi
 
 ## What it is
 
-- Desktop-inspired portfolio as the default interface, with draggable app windows, shortcuts and a dock.
+- Liquid Glass-inspired desktop as the default interface, with draggable app windows, translucent dock, illustrated skill cards and Spotlight search (Cmd/Ctrl+K).
 - Original full-screen XTerm.js terminal, accessible from the desktop or header, with AI and all original commands.
 - Portfolio content is generated from Omid's CV (`reference/OErfanmaneshCV.pdf`) and stored in `assets/data/portfolio.js`.
 - AI assistant (Omid AI) uses Ollama Cloud and answers from verified portfolio context.
