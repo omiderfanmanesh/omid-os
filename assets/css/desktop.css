@@ -399,3 +399,16 @@ html[data-language="fa"] .desktop-body .meta {unicode-bidi:plaintext}
 .availability-dot {width:8px;height:8px;flex:none;border-radius:50%;background:#25945d;box-shadow:0 0 0 3px #25945d20}
 html[data-language="fa"] .desktop-availability {font-family:Vazirmatn,Tahoma,sans-serif}
 @media(min-width:1250px) and (min-height:670px) {.desktop-window:not(.is-max) {width:min(870px,calc(100% - min(28%,320px) - 65px))}}
+
+/* Eight pointer resize handles, with existing maximize and mobile behavior. */
+.desktop-resize-handle {position:absolute;z-index:5;touch-action:none;user-select:none}
+.resize-n,.resize-s {left:12px;right:12px;height:7px;cursor:ns-resize}
+.resize-n {top:0}.resize-s {bottom:0}
+.resize-e,.resize-w {top:12px;bottom:12px;width:7px;cursor:ew-resize}
+.resize-e {right:0}.resize-w {left:0}
+.resize-ne,.resize-nw,.resize-se,.resize-sw {width:15px;height:15px}
+.resize-ne {top:0;right:0;cursor:nesw-resize}.resize-nw {top:0;left:0;cursor:nwse-resize}
+.resize-se {bottom:0;right:0;cursor:nwse-resize}.resize-sw {bottom:0;left:0;cursor:nesw-resize}
+.desktop-window.is-max .desktop-resize-handle {display:none}
+.desktop-window.is-resizing {user-select:none}
+@media(max-width:680px){.desktop-resize-handle{display:none}}
