@@ -164,7 +164,7 @@
     const MAX_RETRIES = 20; // 20 * 250ms = 5 seconds
 
     function initTerminalWhenReady() {
-        if (terminalInitialized) return;
+        if (terminalInitialized || terminalContainer?.hidden) return;
         if (typeof Terminal === 'undefined' || typeof FitAddon === 'undefined') {
             initRetries++;
             if (initRetries >= MAX_RETRIES) {
@@ -1186,8 +1186,10 @@ Location  ${P.location || 'Milan, Italy'}`.trim();
             if (!terminalInitialized) initTerminalWhenReady();
             if (term) {
                 setTimeout(() => {
-                    fitAddon?.fit();
-                    term.focus();
+                    if (!terminalContainer.hidden) {
+                        fitAddon?.fit();
+                        term.focus();
+                    }
                 }, 50);
             }
         });
