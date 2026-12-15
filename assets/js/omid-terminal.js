@@ -164,7 +164,7 @@
     const MAX_RETRIES = 20; // 20 * 250ms = 5 seconds
 
     function initTerminalWhenReady() {
-        if (terminalInitialized) return;
+        if (terminalInitialized || terminalContainer?.hidden) return;
         if (typeof Terminal === 'undefined' || typeof FitAddon === 'undefined') {
             initRetries++;
             if (initRetries >= MAX_RETRIES) {
@@ -218,7 +218,7 @@
         fitAddon.fit();
         if (!isMobile) term.focus();
 
-        window.addEventListener('resize', () => { if (fitAddon) fitAddon.fit(); });
+        window.addEventListener('resize', () => { if (fitAddon && !terminalContainer.hidden) fitAddon.fit(); });
 
         term.attachCustomKeyEventHandler((event) => {
             if (event.key === 'Tab') {
@@ -236,7 +236,7 @@
         writePrompt();
 
         if (document.fonts?.ready) {
-            document.fonts.ready.then(() => fitAddon?.fit()).catch(() => {});
+            document.fonts.ready.then(() => { if (!terminalContainer.hidden) fitAddon?.fit(); }).catch(() => {});
         }
     }
 
@@ -1035,7 +1035,7 @@ Location  ${P.location || 'Milan, Italy'}`.trim();
         const rankedExperience = rankForQuery(portfolio.experience || [], queryWords);
         const rankedProjects = rankForQuery(portfolio.projects || [], queryWords);
         const rankedSkills = rankForQuery(
-            Object.entries(portfolio.skills || {}).map(([category, data]) => ({ category, ...data })),
+            Object.entries(portfolio.skills || {}).map(([category, data]) => ({ ...data, category })),
             queryWords
         );
         const tailoredIntro = visualQuery ? `
@@ -1137,6 +1137,7 @@ Location  ${P.location || 'Milan, Italy'}`.trim();
             modeVisualBtn?.classList.remove('personalized');
             buildVisualMode();
         });
+        document.dispatchEvent(new Event('omid:visual-rendered'));
     }
 
     function personalizeVisualMode(query) {
@@ -1182,10 +1183,13 @@ Location  ${P.location || 'Milan, Italy'}`.trim();
             modeVisualBtn.classList.remove('active');
             modeVisualBtn.setAttribute('aria-selected', 'false');
             modeVisualBtn.tabIndex = -1;
+            if (!terminalInitialized) initTerminalWhenReady();
             if (term) {
                 setTimeout(() => {
-                    fitAddon?.fit();
-                    term.focus();
+                    if (!terminalContainer.hidden) {
+                        fitAddon?.fit();
+                        term.focus();
+                    }
                 }, 50);
             }
         });
@@ -1217,7 +1221,12 @@ Location  ${P.location || 'Milan, Italy'}`.trim();
     // --------------------------------------------------------------------------
     buildVisualMode();
     document.body.classList.remove('no-js');
-    if (document.readyState === 'loading') {
+    // Default to the desktop; initialize XTerm only on the first terminal visit.
+    if (modeVisualBtn) {
+        bootDone = true;
+        bootEl?.classList.add('gone');
+        modeVisualBtn.click();
+    } else if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', runBoot);
     } else {
         runBoot();
