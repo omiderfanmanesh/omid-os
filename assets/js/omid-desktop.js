@@ -240,6 +240,7 @@
   "View GitHub ↗": "مشاهده گیت‌هاب ↗",
   "WRITING": "نوشته‌ها",
   "Latest articles": "آخرین مقالات",
+  "Read my latest technical articles":"مطالعه آخرین نوشته‌های فنی من",
   "Technical notes and articles coming soon.": "یادداشت‌ها و مقالات فنی به‌زودی منتشر می‌شوند.",
   "Explore my work": "مشاهده پروژه‌ها",
   "Career history": "سوابق کاری",
@@ -312,6 +313,7 @@
     }
   }
   function applyLanguage(){
+    const blogLink=root.querySelector('.widget-articles');if(blogLink)blogLink.href='/blog'+(language==='fa'?'?lang=fa':'');
     document.documentElement.lang=language;
     document.documentElement.dataset.language=language;
     root.querySelectorAll('.desktop-body,.desktop-widget,.desktop-titlebar,.desktop-dock').forEach(localize);
@@ -432,8 +434,9 @@
       for(const technology of (project.technologies||[]).slice(0,3))tags.append(el('span','',technology));
       featured.append(tags,el('span','widget-link','Explore project ↗'));widgets.append(featured);
     }
-    const articles=el('section','desktop-widget widget-articles');
-    articles.append(el('span','widget-kicker','WRITING'),el('strong','widget-title','Latest articles'),el('span','widget-description','Technical notes and articles coming soon.'));
+    const articles=el('a','desktop-widget widget-articles');
+    articles.href='/blog'+(language==='fa'?'?lang=fa':'');
+    articles.append(el('span','widget-kicker','WRITING'),el('strong','widget-title','Latest articles'),el('span','widget-description','Read my latest technical articles'));
     widgets.append(articles);
     stage.append(widgets);
     windows=new Map();
