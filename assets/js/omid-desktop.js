@@ -293,7 +293,7 @@
     const shortcuts=el('nav','desktop-shortcuts');
     shortcuts.setAttribute('aria-label','Desktop applications');
     for(const key of [...sections.keys(),'terminal','cv'])shortcuts.append(launcher(key,'desktop-shortcut'));
-    stage.append(shortcuts);
+    // All applications are now accessible from the Dock.
     const widgets=el('aside','desktop-widgets'); widgets.setAttribute('aria-label','Portfolio highlights');
     const toolkit=button(undefined,'desktop-widget',()=>open('skills'));
     toolkit.append(el('span','widget-kicker','ENGINEERING TOOLKIT'),el('strong','widget-title','Technical stack'));
@@ -312,6 +312,25 @@
       }
       widgets.append(career);
     }
+    const project=portfolio.projects?.[0];
+    if(project){
+      const featured=button(undefined,'desktop-widget widget-featured',()=>open('projects'));
+      featured.append(el('span','widget-kicker','FEATURED PROJECT'),el('strong','widget-title',project.name),el('span','widget-description',project.summary));
+      const tags=el('span','widget-tags');
+      for(const technology of (project.technologies||[]).slice(0,3))tags.append(el('span','',technology));
+      featured.append(tags,el('span','widget-link','Explore project ↗'));widgets.append(featured);
+    }
+    const contact=button(undefined,'desktop-widget',()=>open('contact'));
+    contact.append(el('span','widget-kicker','LET’S CONNECT'),el('strong','widget-title','Open to opportunities'),el('span','widget-description','AI engineering · Data science'),el('span','widget-link','Get in touch ↗'));
+    widgets.append(contact);
+    const github=el('a','desktop-widget widget-github');
+    github.href=portfolio.profile?.github?.url||'https://github.com/omiderfanmanesh';
+    github.target='_blank';github.rel='noopener noreferrer';
+    github.append(el('span','widget-kicker','OPEN SOURCE'),el('strong','widget-title','GitHub'),el('span','widget-description','Explore repositories and recent contributions'),el('span','widget-link','View GitHub ↗'));
+    widgets.append(github);
+    const articles=el('section','desktop-widget widget-articles');
+    articles.append(el('span','widget-kicker','WRITING'),el('strong','widget-title','Latest articles'),el('span','widget-description','Technical notes and articles coming soon.'));
+    widgets.append(articles);
     stage.append(widgets);
     windows=new Map();
     const actions=el('div','desktop-intro-actions');
@@ -321,13 +340,20 @@
       if(!sections.has(key))continue;
       const b=button(title,'',()=>open(key));b.append(el('span','',desc));evidence.append(b);
     }
-    sections.get('welcome').push(actions,evidence);
+    const portrait=el('img','desktop-profile-photo');
+    portrait.src='/assets/art/profile.webp';portrait.alt='Omid Erfanmanesh';portrait.hidden=true;
+    portrait.addEventListener('load',()=>{portrait.hidden=false});
+    portrait.addEventListener('error',()=>{portrait.remove()});
+    const welcome=sections.get('welcome');
+    const heading=welcome.find(n=>n.tagName==='H1');
+    if(heading)welcome.splice(welcome.indexOf(heading),0,portrait);
+    welcome.push(actions,evidence);
     const links=sections.get('welcome').find(node=>node.classList.contains('links'));
     if(links && sections.has('contact')) sections.get('contact').push(links.cloneNode(true));
     for(const [key,nodes] of sections)windowFor(key,key==='skills'?decorateSkills(nodes):nodes);
     dock=el('nav','desktop-dock');
     dock.setAttribute('aria-label','Application dock');
-    for(const key of ['welcome','experience','projects','skills','education','terminal','cv','contact'])if(sections.has(key)||key==='terminal'||key==='cv')dock.append(launcher(key,''));
+    for(const key of ['welcome','experience','projects','skills','education','activities','certifications','terminal','cv','contact'])if(sections.has(key)||key==='terminal'||key==='cv')dock.append(launcher(key,''));
     shell.append(stage,dock);
     root.replaceChildren(shell);
     if(!windows.has(front))front=[...windows.keys()].filter(k=>getState(k).open).sort((a,b)=>getState(b).z-getState(a).z)[0]||null;
