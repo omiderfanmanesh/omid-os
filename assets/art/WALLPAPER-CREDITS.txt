@@ -1,0 +1,5 @@
+Morskie Oko photograph, distributed with elementary OS wallpapers.
+Original: https://unsplash.com/photos/_1UF_3TlKcQ
+License: https://unsplash.com/license
+Source: https://github.com/elementary/wallpapers/blob/main/backgrounds/Morskie%20Oko.jpg
+License provenance: https://github.com/elementary/wallpapers/blob/deb-packaging/debian/copyright
