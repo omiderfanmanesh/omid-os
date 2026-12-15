@@ -256,3 +256,20 @@ Underlying implementation patterns retain the license terms of the original repo
 ## Desktop artwork attribution
 
 App artwork: WhiteSur Icon Theme (GPL-3.0). Technology logos: Devicon (MIT). Wallpaper: Morskie Oko from elementary OS wallpapers, Unsplash license. Source URLs and license notices are in `assets/art/`. The Apple-inspired glass implementation is CSS-based, not Apple’s proprietary renderer.
+
+## Cloudflare blog and publishing webhook
+
+The blog is served at /blog (English) and /blog?lang=fa (Persian), with individual server-rendered articles at /blog/<slug>.
+
+1. Create a D1 database named omid-os-blog in Cloudflare. Add a D1 binding named BLOG_DB to the worker. For Wrangler-managed deployment add a d1_databases entry to wrangler.jsonc with binding BLOG_DB, database_name omid-os-blog and the actual database_id returned by Cloudflare. Do not use a dummy ID. If configured in the dashboard, preserve the binding in subsequent deployments.
+2. Apply the schema with npx wrangler d1 execute omid-os-blog --remote --file=blog-schema.sql.
+3. Set BLOG_WEBHOOK_SECRET using npx wrangler secret put BLOG_WEBHOOK_SECRET (generate a random secret of at least 32 characters). Optionally set BLOG_ORIGIN to your canonical HTTPS website origin.
+4. Deploy the worker. In n8n use HTTP Request, POST https://YOUR-DOMAIN/api/blog/webhook, Authorization: Bearer <secret>, Content-Type: application/json. Keep the token in credentials, not in the workflow source.
+
+Example JSON body:
+
+```json
+{"slug":"production-rag","title":"Production RAG","content":"Your post text here","language":"en","excerpt":"Optional summary","source_url":"https://www.linkedin.com/"}
+```
+
+The slug is the stable unique identifier: sending the same slug updates the article. Optional published_at is an ISO 8601 timestamp; future posts are hidden until their time. Content is rendered as escaped plain text, not raw HTML. Use distinct slugs for Persian and English versions. The existing terminal and static portfolio do not depend on the blog database.
