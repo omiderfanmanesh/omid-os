@@ -10,8 +10,10 @@ const publicPaths = [
     'robots.txt',
     'sitemap.xml',
     'assets/css/omid-os.css',
+    'assets/css/desktop.css',
     'assets/data/portfolio.js',
     'assets/js/omid-terminal.js',
+    'assets/js/omid-desktop.js',
     'assets/cv',
     'assets/vendor/xterm'
 ];
