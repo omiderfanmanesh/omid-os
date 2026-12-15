@@ -126,6 +126,7 @@
     content.append(...nodes);
     w.append(bar,content);
     w.addEventListener('pointerdown',()=>{if(front!==id)activate(id)});
+    w.addEventListener('focusin',()=>{if(front!==id)activate(id)});
     bar.addEventListener('dblclick',e=>{if(!e.target.closest('button'))maximize(id)});
     bar.addEventListener('pointerdown',e=>{
       const s=getState(id);
@@ -174,6 +175,8 @@
       const b=button(title,'',()=>open(key));b.append(el('span','',desc));evidence.append(b);
     }
     sections.get('welcome').push(actions,evidence);
+    const links=sections.get('welcome').find(node=>node.classList.contains('links'));
+    if(links && sections.has('contact')) sections.get('contact').push(links.cloneNode(true));
     for(const [key,nodes] of sections)windowFor(key,nodes);
     dock=el('nav','desktop-dock');
     dock.setAttribute('aria-label','Application dock');
