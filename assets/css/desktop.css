@@ -391,3 +391,11 @@ html[data-language="fa"] .desktop-evidence button {text-align:right}
 html[data-language="fa"] .desktop-body .chips {direction:ltr}
 html[data-language="fa"] .desktop-body .meta {unicode-bidi:plaintext}
 @media(max-width:680px){.desktop-language{padding:4px 7px;font-size:10px}}
+
+/* Simplified desktop highlights; contact status belongs in Welcome. */
+.desktop-widgets {width:min(28%,320px);grid-template-columns:1fr}
+.desktop-availability {display:inline-flex;align-items:center;gap:7px;min-height:28px;padding:5px 11px;margin:0 0 12px;border:1px solid #97cbb4;border-radius:20px;background:#e2f5e9d9;color:#17583b;font:600 12px/1.4 system-ui,sans-serif;cursor:pointer}
+.desktop-availability:hover {background:#d6f1e2}
+.availability-dot {width:8px;height:8px;flex:none;border-radius:50%;background:#25945d;box-shadow:0 0 0 3px #25945d20}
+html[data-language="fa"] .desktop-availability {font-family:Vazirmatn,Tahoma,sans-serif}
+@media(min-width:1250px) and (min-height:670px) {.desktop-window:not(.is-max) {width:min(870px,calc(100% - min(28%,320px) - 65px))}}
