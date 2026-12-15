@@ -64,7 +64,7 @@
   }
   function clampPosition(id) {
     const w=windows.get(id), s=getState(id);
-    if(!w||!stage||w.hidden||s.max||mobile()) return;
+    if(!w||!stage||!stage.clientWidth||w.hidden||s.max||mobile()) return;
     s.x=Math.max(0,Math.min(s.x,stage.clientWidth-w.offsetWidth));
     s.y=Math.max(0,Math.min(s.y,stage.clientHeight-w.offsetHeight));
     w.style.left=s.x+'px'; w.style.top=s.y+'px';
