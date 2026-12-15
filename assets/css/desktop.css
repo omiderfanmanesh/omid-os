@@ -1,0 +1,122 @@
+
+/* Desktop workspace. All overrides are scoped to visual mode; CRT stays intact. */
+body.visual-mode-on {
+  --desk-ink:#f2f5fc; --desk-muted:#a3afc3; --desk-accent:#a9c7ff;
+  --desk-line:rgba(185,205,245,.17); --desk-panel:#171e2b;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--desk-ink);
+}
+body.visual-mode-on .crt {display:none}
+body.visual-mode-on #terminal-header {
+  background:#101725; border-bottom:1px solid var(--desk-line);
+  height:44px; padding-inline:clamp(12px,3vw,32px);
+}
+body.visual-mode-on #terminal-header .brand {font:700 15px/1 system-ui,sans-serif;letter-spacing:.08em;color:#e4ecfc;text-shadow:none}
+body.visual-mode-on .view-toggle {border:1px solid var(--desk-line);border-radius:8px;letter-spacing:0;text-transform:none;font-size:12px}
+body.visual-mode-on .view-toggle button {color:var(--desk-muted);padding:5px 13px}
+body.visual-mode-on .view-toggle button.active {background:#27374f;color:#e6eeff}
+body.visual-mode-on .view-toggle button.personalized::after {color:#b4d2ff}
+body.visual-mode-on #visual-mode {inset:44px 0 0;padding:0;overflow:hidden;background:#101827}
+body.visual-mode-on .visual-wrap {max-width:none;margin:0;height:100%}
+body.visual-mode-on :focus-visible {outline:2px solid #a9c7ff;outline-offset:3px}
+body.visual-mode-on a:hover {text-shadow:none}
+.desktop-shell {
+  position:relative;height:100%;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 68% 23%,#334b77 0,transparent 48%),radial-gradient(ellipse at 14% 94%,#25465a 0,transparent 44%),linear-gradient(130deg,#0d1320,#192841 65%,#0b1322);
+}
+.desktop-shell::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.25;
+  background:repeating-linear-gradient(110deg,transparent 0 110px,rgba(170,200,255,.09) 111px 112px,transparent 113px 150px);
+  mask-image:linear-gradient(110deg,transparent 25%,#000);
+}
+.desktop-shell::after {
+  content:"";position:absolute;z-index:-1;width:70%;height:130%;top:-35%;right:-26%;border:1px solid rgba(180,203,255,.14);
+  border-radius:42%;transform:rotate(-30deg);box-shadow:0 0 0 34px rgba(151,187,255,.035),0 0 0 75px rgba(151,187,255,.025),0 0 0 120px rgba(151,187,255,.02);pointer-events:none;
+}
+.desktop-menubar {height:43px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(16px,3vw,36px);font-size:12px;color:#c5d2e8;letter-spacing:.02em}
+.desktop-menubar strong {font-weight:600;color:#f2f5fc}
+.desktop-clock {font-variant-numeric:tabular-nums;white-space:nowrap}
+.desktop-stage {position:absolute;inset:43px 16px 98px;overflow:hidden}
+.desktop-shortcuts {position:absolute;right:4px;top:8px;display:grid;grid-template-columns:repeat(2,88px);gap:17px 5px;z-index:0}
+.desktop-shortcut,.desktop-dock button,.desktop-dock a {
+  font:inherit;color:var(--desk-ink);text-decoration:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;
+}
+.desktop-shortcut {padding:8px 2px;border-radius:12px;font-size:11px;text-align:center;line-height:1.3}
+.desktop-shortcut:hover {background:#ffffff12}
+.desktop-icon {width:48px;height:48px;border-radius:13px;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff35,0 6px 12px #0003;border:1px solid #ffffff24;background:linear-gradient(150deg,#5579ac,#29466f);color:#fff}
+.desktop-icon svg {width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.desktop-icon[data-tone="green"] {background:linear-gradient(145deg,#31766d,#1b4949)}
+.desktop-icon[data-tone="violet"] {background:linear-gradient(145deg,#786cae,#47386d)}
+.desktop-icon[data-tone="gold"] {background:linear-gradient(145deg,#a17b48,#694a30)}
+.desktop-icon[data-tone="slate"] {background:linear-gradient(145deg,#454f62,#202b3b)}
+.desktop-icon[data-tone="terminal"] {background:linear-gradient(145deg,#24382d,#101b19);color:#a7f9b9}
+.desktop-icon[data-tone="pdf"] {background:linear-gradient(145deg,#a65c68,#713a49)}
+.desktop-window {
+  position:absolute;display:flex;flex-direction:column;overflow:hidden;min-width:260px;min-height:180px;
+  max-width:100%;max-height:100%;width:min(770px,calc(100% - 205px));height:min(600px,calc(100% - 18px));
+  border:1px solid #9db5e63d;border-radius:15px;background:#141d2a;box-shadow:0 24px 80px #02071199,0 1px 0 #ffffff18 inset;
+}
+.desktop-window.is-front {border-color:#adcbff70;box-shadow:0 26px 90px #020711b0,0 1px 0 #ffffff20 inset}
+.desktop-window.is-max {inset:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none}
+.desktop-titlebar {height:45px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:#202b3d;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid var(--desk-line)}
+.desktop-titlebar:active {cursor:grabbing}
+.desktop-titlebar strong {font-size:12px;font-weight:600;letter-spacing:.025em;color:#e0e9fa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desktop-controls {display:flex;gap:6px;align-items:center}
+.desktop-controls button {width:27px;height:27px;border:0;border-radius:6px;color:#aab8cf;background:transparent;cursor:pointer;font:16px/1 system-ui}
+.desktop-controls button:hover {background:#ffffff15;color:white}
+.desktop-controls button[data-action="close"]:hover {background:#a54b5c}
+.desktop-body {overflow:auto;overscroll-behavior:contain;padding:clamp(20px,3vw,34px);flex:1;min-height:0;scrollbar-color:#586981 #141d2a}
+.desktop-body h2 {font:600 24px/1.2 system-ui,sans-serif;letter-spacing:-.03em;color:var(--desk-ink);text-shadow:none;margin:0 0 20px}
+.desktop-body h3 {font:600 15px/1.4 system-ui,sans-serif;color:var(--desk-ink);margin:0 0 6px}
+.desktop-body p,.desktop-body li {color:#c3cfe0;line-height:1.65;font-size:14px}
+.desktop-body .meta {font:500 11px/1.5 system-ui,sans-serif;color:#9eb0ca;margin:0 0 10px}
+.desktop-body .card,.desktop-body .skill-group {border:1px solid var(--desk-line);background:#1b2636;border-radius:12px;padding:17px;margin:0 0 12px}
+.desktop-body .card.relevant-card,.desktop-body .skill-group.relevant-skill {border-color:#8ba9e8;box-shadow:inset 3px 0 #8ba9e8}
+.desktop-body .chip {border:1px solid #94addc29;background:#27354a;color:#c5d8f6;padding:4px 8px;border-radius:6px;font-size:11px;letter-spacing:0}
+.desktop-body ul {margin:10px 0}
+.desktop-body ul li::before {content:"•";color:#92b7ff}
+.desktop-body .links {margin:16px 0 0;gap:8px}
+.desktop-body .links a,.desktop-primary,.desktop-secondary {display:inline-flex;align-items:center;justify-content:center;min-height:39px;border-radius:8px;padding:8px 14px;font:600 12px/1.3 system-ui,sans-serif;text-decoration:none;text-transform:none;letter-spacing:0;cursor:pointer}
+.desktop-body .links a,.desktop-secondary {border:1px solid #a9c7ff42;color:#dce7fa;background:#ffffff06}
+.desktop-body .links a:hover,.desktop-secondary:hover {border-color:#a9c7ff;background:#ffffff0e;color:#fff}
+.desktop-primary {border:1px solid #c4d9ff;background:#c4d9ff;color:#15243b}
+.desktop-primary:hover {background:#e2ecff}
+.desktop-welcome {background:radial-gradient(ellipse at 100% 0,#294365 0,transparent 58%),#151f2e}
+.desktop-welcome .tagline {font:600 10px/1.3 system-ui,sans-serif;color:#a9c7ff;letter-spacing:.18em;border:0;padding:0;margin:0 0 18px}
+.desktop-welcome h1 {font:650 clamp(34px,4.7vw,61px)/1.02 system-ui,sans-serif;letter-spacing:-.055em;color:#f5f8ff;text-shadow:none;margin:0 0 13px;max-width:680px}
+.desktop-welcome .roleline {font:500 clamp(15px,2vw,21px)/1.4 system-ui,sans-serif;letter-spacing:-.02em;color:#b9d1ff;text-transform:none;margin:0 0 17px}
+.desktop-welcome .summary {max-width:650px;margin-bottom:20px}
+.desktop-intro-actions {display:flex;flex-wrap:wrap;gap:9px;margin:22px 0}
+.desktop-evidence {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:24px 0 0}
+.desktop-evidence button {text-align:left;background:#ffffff06;border:1px solid var(--desk-line);border-radius:10px;padding:12px;color:#e8effc;cursor:pointer;font:600 12px/1.5 system-ui,sans-serif}
+.desktop-evidence button:hover {background:#ffffff10;border-color:#a9c7ff60}
+.desktop-evidence span {display:block;color:#9eb0ca;font-size:10px;font-weight:400;margin-top:3px}
+.desktop-body .tailored-view {border-color:#8ba9e8;background:#8ba9e810;border-radius:10px;color:#dce8ff;flex-wrap:wrap}
+.desktop-body .tailored-view button {background:#263753;color:#dce8ff;border:1px solid #8ba9e8;border-radius:6px}
+.desktop-dock {position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:9px;padding:9px 13px 10px;border:1px solid #a9c7ff38;border-radius:20px;background:#152034e8;box-shadow:0 10px 35px #0005;z-index:10000;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:thin}
+.desktop-dock button,.desktop-dock a {min-width:53px;font-size:9px;white-space:nowrap;position:relative;line-height:1.2}
+.desktop-dock .desktop-icon {width:41px;height:41px;border-radius:11px;transition:transform .15s ease}
+.desktop-dock .desktop-icon svg {width:22px;height:22px}
+.desktop-dock button:hover .desktop-icon,.desktop-dock a:hover .desktop-icon {transform:translateY(-3px)}
+.desktop-dock button[aria-pressed="true"]::after {content:"";position:absolute;width:4px;height:4px;bottom:-6px;background:#c4d9ff;border-radius:50%}
+.desktop-watermark {position:absolute;bottom:15px;right:24px;color:#9eb0ca;font-size:10px;letter-spacing:.12em;pointer-events:none}
+@media(max-width:850px) {
+  .desktop-stage {inset:43px 10px 96px}
+  .desktop-shortcuts {grid-template-columns:repeat(2,70px);gap:9px 2px}
+  .desktop-window {width:calc(100% - 155px)}
+}
+@media(max-width:680px) {
+  .desktop-menubar {padding:0 13px;font-size:10px}
+  .desktop-stage {inset:43px 9px 93px;overflow:auto}
+  .desktop-shortcuts {position:relative;right:auto;top:auto;grid-template-columns:repeat(3,1fr);gap:8px}
+  .desktop-window,.desktop-window.is-max {inset:0!important;width:100%!important;height:100%!important;min-width:0;max-width:100%;border-radius:12px}
+  .desktop-titlebar {cursor:default;touch-action:auto}
+  .desktop-body {padding:19px}
+  .desktop-welcome h1 {font-size:clamp(32px,8.5vw,47px)}
+  .desktop-evidence {grid-template-columns:1fr}
+  .desktop-dock {gap:6px;padding:8px;justify-content:flex-start}
+  .desktop-dock button,.desktop-dock a {min-width:48px}
+  .desktop-dock .desktop-icon {width:36px;height:36px}
+  .desktop-watermark {display:none}
+}
+@media(prefers-reduced-motion:reduce) {.desktop-dock .desktop-icon {transition:none}}
