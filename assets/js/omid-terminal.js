@@ -1035,7 +1035,7 @@ Location  ${P.location || 'Milan, Italy'}`.trim();
         const rankedExperience = rankForQuery(portfolio.experience || [], queryWords);
         const rankedProjects = rankForQuery(portfolio.projects || [], queryWords);
         const rankedSkills = rankForQuery(
-            Object.entries(portfolio.skills || {}).map(([category, data]) => ({ category, ...data })),
+            Object.entries(portfolio.skills || {}).map(([category, data]) => ({ ...data, category })),
             queryWords
         );
         const tailoredIntro = visualQuery ? `
