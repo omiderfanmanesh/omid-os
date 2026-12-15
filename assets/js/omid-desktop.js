@@ -72,6 +72,8 @@
   function clampPosition(id) {
     const w=windows.get(id), s=getState(id);
     if(!w||!stage||!stage.clientWidth||w.hidden||s.max||mobile()) return;
+    if(s.width) {s.width=Math.min(s.width,stage.clientWidth);w.style.width=s.width+'px';}
+    if(s.height) {s.height=Math.min(s.height,stage.clientHeight);w.style.height=s.height+'px';}
     s.x=Math.max(0,Math.min(s.x,stage.clientWidth-w.offsetWidth));
     s.y=Math.max(0,Math.min(s.y,stage.clientHeight-w.offsetHeight));
     w.style.left=s.x+'px'; w.style.top=s.y+'px';
@@ -147,6 +149,32 @@
       bar.addEventListener('pointercancel',finish);
       bar.addEventListener('lostpointercapture',finish);
     });
+    for(const edge of ['n','s','e','w','ne','nw','se','sw']){
+      const handle=el('div','desktop-resize-handle resize-'+edge);
+      handle.setAttribute('aria-hidden','true');
+      handle.addEventListener('pointerdown',e=>{
+        const s=getState(id);
+        if(e.button!==0||s.max||mobile())return;
+        e.preventDefault();e.stopPropagation();activate(id);
+        const x=s.x,y=s.y,width=w.offsetWidth,height=w.offsetHeight,startX=e.clientX,startY=e.clientY;
+        const minW=Math.min(300,stage.clientWidth),minH=Math.min(220,stage.clientHeight);
+        handle.setPointerCapture(e.pointerId);
+        w.classList.add('is-resizing');
+        const move=ev=>{
+          const dx=ev.clientX-startX,dy=ev.clientY-startY;
+          let l=x,t=y,r=x+width,b=y+height;
+          if(edge.includes('w'))l=Math.max(0,Math.min(r-minW,x+dx));
+          if(edge.includes('e'))r=Math.min(stage.clientWidth,Math.max(l+minW,r+dx));
+          if(edge.includes('n'))t=Math.max(0,Math.min(b-minH,y+dy));
+          if(edge.includes('s'))b=Math.min(stage.clientHeight,Math.max(t+minH,b+dy));
+          Object.assign(s,{x:l,y:t,width:r-l,height:b-t});
+          clampPosition(id);
+        };
+        const finish=()=>{w.classList.remove('is-resizing');handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);handle.removeEventListener('lostpointercapture',finish)};
+        handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);handle.addEventListener('lostpointercapture',finish);
+      });
+      w.append(handle);
+    }
     windows.set(id,w);stage.append(w);
   }
 
