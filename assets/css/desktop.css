@@ -430,3 +430,9 @@ html[data-language="fa"] .desktop-availability {font-family:Vazirmatn,Tahoma,san
 .latest-date { font-size:.875rem; opacity:.72; }
 .latest-status { font-size:.9rem; line-height:1.45; }
 .latest-all { border:0; background:transparent; color:#145aa0; padding:.45rem .35rem; font:inherit; text-align:start; cursor:pointer; }
+
+.blog-app .blog-content .blog-heading { font-family:system-ui,sans-serif; color:inherit; line-height:1.35; margin:1.5rem 0 .4rem; overflow-wrap:anywhere; }
+.blog-app .blog-content h1.blog-heading { font-size:1.6rem; }
+.blog-app .blog-content h2.blog-heading { font-size:1.4rem; }
+.blog-app .blog-content h3.blog-heading { font-size:1.2rem; }
+html[lang=fa] .blog-app .blog-content .blog-heading { font-family:Vazirmatn,Tahoma,sans-serif; }
