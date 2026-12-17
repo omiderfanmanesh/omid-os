@@ -272,4 +272,4 @@ Example JSON body:
 {"slug":"production-rag","title":"Production RAG","content":"Your post text here","language":"en","excerpt":"Optional summary","source_url":"https://www.linkedin.com/"}
 ```
 
-The slug is the stable unique identifier: sending the same slug updates the article. Optional published_at is an ISO 8601 timestamp; future posts are hidden until their time. Content is rendered as escaped plain text, not raw HTML. Use distinct slugs for Persian and English versions. The existing terminal and static portfolio do not depend on the blog database.
+The slug is the stable unique identifier: sending the same slug updates the article. Optional published_at is an ISO 8601 timestamp; future posts are hidden until their time. Content is rendered as escaped text, with inline HTTPS images using Markdown syntax: ![description](https://example.com/image.jpg). Raw HTML is not supported. Images must be hosted at public HTTPS URLs; the webhook does not upload image files. Use distinct slugs for Persian and English versions. The existing terminal and static portfolio do not depend on the blog database.
