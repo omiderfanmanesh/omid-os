@@ -1,6 +1,18 @@
 // Cloudflare D1 blog. All published content is plain text and escaped in HTML.
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Allow only HTTPS Markdown images; escape all surrounding text and attributes.
+function renderContent(content){
+  const pattern=/!\[([^\]\n]{0,200})\]\((https:\/\/[^\s)]+)\)/g;
+  let out='', last=0;
+  for(const match of content.matchAll(pattern)){
+    let url; try { url=new URL(match[2]); } catch { continue; }
+    if(url.protocol!=='https:')continue;
+    out+=esc(content.slice(last,match.index))+'<img src="'+esc(url.href)+'" alt="'+esc(match[1])+'" loading="lazy" referrerpolicy="no-referrer">';
+    last=match.index+match[0].length;
+  }
+  return out+esc(content.slice(last));
+}
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isoDate=s=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}T/.test(s) && Number.isFinite(Date.parse(s));
 async function authorized(request,secret){
@@ -34,7 +46,7 @@ const columns='slug,title,excerpt,language,source_url,published_at';
 async function listing(db,lang){return (await db.prepare('SELECT '+columns+' FROM posts WHERE language=? AND published_at<=? ORDER BY published_at DESC, slug DESC LIMIT 100').bind(lang,new Date().toISOString()).all()).results||[]}
 function page(title,description,body,lang,canonical,status=200,ogType='website'){
   const fa=lang==='fa';
-  return new Response('<!doctype html><html lang="'+lang+'" dir="'+(fa?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:type" content="'+ogType+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:locale" content="'+(fa?'fa_IR':'en_US')+'"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap"><style>body{margin:0;background:#e8eef3;color:#17283a;font:17px/1.85 system-ui,sans-serif}html[lang=fa] body{font-family:Vazirmatn,Tahoma,sans-serif}main{max-width:760px;margin:32px auto;padding:24px}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#145aa0}article,.post{background:#ffffffb8;border:1px solid white;border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 6px 24px #17283a12}h1,h2{line-height:1.35;overflow-wrap:anywhere}p{overflow-wrap:anywhere}time{color:#52657a;font-size:14px}.body{white-space:pre-wrap;overflow-wrap:anywhere} @media(max-width:600px){main{margin:12px auto;padding:14px}article,.post{padding:18px}}</style></head><body><main><nav><a href="/">'+(fa?'دسکتاپ':'Desktop')+'</a><a href="/blog'+(fa?'?lang=fa':'')+'">'+(fa?'بلاگ':'Blog')+'</a><a href="/blog'+(fa?'':'?lang=fa')+'">'+(fa?'English':'فارسی')+'</a></nav>'+body+'</main></body></html>',{status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; frame-ancestors 'none'"}});
+  return new Response('<!doctype html><html lang="'+lang+'" dir="'+(fa?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:type" content="'+ogType+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:locale" content="'+(fa?'fa_IR':'en_US')+'"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap"><style>body{margin:0;background:#e8eef3;color:#17283a;font:17px/1.85 system-ui,sans-serif}html[lang=fa] body{font-family:Vazirmatn,Tahoma,sans-serif}main{max-width:760px;margin:32px auto;padding:24px}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#145aa0}article,.post{background:#ffffffb8;border:1px solid white;border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 6px 24px #17283a12}h1,h2{line-height:1.35;overflow-wrap:anywhere}p{overflow-wrap:anywhere}time{color:#52657a;font-size:14px}.body{white-space:pre-wrap;overflow-wrap:anywhere}.body img{display:block;max-width:100%;height:auto;border-radius:12px;margin:1rem auto} @media(max-width:600px){main{margin:12px auto;padding:14px}article,.post{padding:18px}}</style></head><body><main><nav><a href="/">'+(fa?'دسکتاپ':'Desktop')+'</a><a href="/blog'+(fa?'?lang=fa':'')+'">'+(fa?'بلاگ':'Blog')+'</a><a href="/blog'+(fa?'':'?lang=fa')+'">'+(fa?'English':'فارسی')+'</a></nav>'+body+'</main></body></html>',{status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https:; base-uri 'none'; frame-ancestors 'none'"}});
 }
 export async function handleBlog(request,env){
   const url=new URL(request.url),path=url.pathname,lang=url.searchParams.get('lang')==='fa'?'fa':'en',origin=env.BLOG_ORIGIN||url.origin;
@@ -67,7 +79,7 @@ export async function handleBlog(request,env){
   if(path.startsWith('/blog/')&&slugPattern.test(slug)){
     const p=await db.prepare('SELECT '+columns+',content FROM posts WHERE slug=? AND published_at<=?').bind(slug,new Date().toISOString()).first();
     if(!p)return page('Not found','Article not found','<h1>404</h1>',lang,origin+path,404);
-    return page(p.title,p.excerpt,'<article><h1>'+esc(p.title)+'</h1><time datetime="'+esc(p.published_at)+'">'+esc(p.published_at.slice(0,10))+'</time><div class="body">'+esc(p.content)+'</div>'+(p.source_url?'<p><a rel="noopener noreferrer" href="'+esc(p.source_url)+'">'+(p.language==='fa'?'منبع اصلی':'Original post')+'</a></p>':'')+'</article>',p.language,origin+path,200,'article');
+    return page(p.title,p.excerpt,'<article><h1>'+esc(p.title)+'</h1><time datetime="'+esc(p.published_at)+'">'+esc(p.published_at.slice(0,10))+'</time><div class="body">'+renderContent(p.content)+'</div>'+(p.source_url?'<p><a rel="noopener noreferrer" href="'+esc(p.source_url)+'">'+(p.language==='fa'?'منبع اصلی':'Original post')+'</a></p>':'')+'</article>',p.language,origin+path,200,'article');
   }
   return json({error:'Not found'},404);
 }
