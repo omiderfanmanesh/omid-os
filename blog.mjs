@@ -52,6 +52,12 @@ export async function handleBlog(request,env){
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
   if(!db)return json({error:'Blog database not configured'},503);
   if(path==='/api/blog/posts')return json({posts:await listing(db,lang)});
+  if(path.startsWith('/api/blog/posts/')){
+    const slug=path.slice('/api/blog/posts/'.length);
+    if(!slugPattern.test(slug))return json({error:'Not found'},404);
+    const post=await db.prepare('SELECT '+columns+',content FROM posts WHERE slug=? AND published_at<=?').bind(slug,new Date().toISOString()).first();
+    return post?json({post}):json({error:'Not found'},404);
+  }
   if(path==='/blog'||path==='/blog/'){
     const posts=await listing(db,lang);
     const heading=lang==='fa'?'مقالات امید عرفان‌منش':'Omid Erfanmanesh — Blog';

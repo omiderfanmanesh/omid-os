@@ -412,3 +412,12 @@ html[data-language="fa"] .desktop-availability {font-family:Vazirmatn,Tahoma,san
 .desktop-window.is-max .desktop-resize-handle {display:none}
 .desktop-window.is-resizing {user-select:none}
 @media(max-width:680px){.desktop-resize-handle{display:none}}
+
+.blog-app { max-width: 760px; margin: 0 auto; padding: 1rem; }
+.blog-app h1 { font-size: 1.8rem; margin: .4rem 0 1.2rem; }
+.blog-card { display: flex; flex-direction: column; gap: .5rem; width: 100%; text-align: start; font: inherit; color: inherit; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.9); border-radius: 16px; padding: 1rem; margin: .8rem 0; cursor: pointer; }
+.blog-card:hover { background: rgba(255,255,255,.85); }
+.blog-card-title { font-size: 1.15rem; }
+.blog-date { font-size: .9rem; opacity: .75; }
+.blog-content { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; margin: 1.2rem 0; }
+.blog-back { font: inherit; cursor: pointer; margin-bottom: 1rem; padding: .5rem .8rem; border-radius: 10px; border: 1px solid #9cadbb; background: rgba(255,255,255,.6); color: inherit; }
