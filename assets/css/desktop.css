@@ -423,3 +423,10 @@ html[data-language="fa"] .desktop-availability {font-family:Vazirmatn,Tahoma,san
 .blog-back { font: inherit; cursor: pointer; margin-bottom: 1rem; padding: .5rem .8rem; border-radius: 10px; border: 1px solid #9cadbb; background: rgba(255,255,255,.6); color: inherit; }
 
 .blog-content img { display: block; max-width: 100%; height: auto; margin: 1rem auto; border-radius: 12px; }
+
+.latest-article-list { display:flex; flex-direction:column; gap:.3rem; width:100%; margin-top:.5rem; }
+.latest-article { display:flex; flex-direction:column; gap:.15rem; width:100%; padding:.45rem .35rem; border:0; border-radius:8px; background:transparent; color:inherit; font:inherit; text-align:start; cursor:pointer; overflow-wrap:anywhere; }
+.latest-article:hover,.latest-article:focus-visible { background:#ffffffaa; }
+.latest-date { font-size:.875rem; opacity:.72; }
+.latest-status { font-size:.9rem; line-height:1.45; }
+.latest-all { border:0; background:transparent; color:#145aa0; padding:.45rem .35rem; font:inherit; text-align:start; cursor:pointer; }
