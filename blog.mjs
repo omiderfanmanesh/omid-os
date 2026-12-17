@@ -2,7 +2,7 @@
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Allow only HTTPS Markdown images; escape all surrounding text and attributes.
-function renderContent(content){
+function renderInline(content){
   const pattern=/!\[([^\]\n]{0,200})\]\((https:\/\/[^\s)]+)\)/g;
   let out='', last=0;
   for(const match of content.matchAll(pattern)){
@@ -12,6 +12,16 @@ function renderContent(content){
     last=match.index+match[0].length;
   }
   return out+esc(content.slice(last));
+}
+function renderContent(content){
+  let result='', inFence=false;
+  for(const line of content.split(/(?<=\n)/)){
+    if(/^ {0,3}(```|~~~)/.test(line))inFence=!inFence;
+    const heading=!inFence && line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*(?:\r?\n)?$/);
+    if(heading){const level=heading[1].length;result+='<h'+level+' class="blog-heading">'+esc(heading[2])+'</h'+level+'>';}
+    else result+=renderInline(line);
+  }
+  return result;
 }
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isoDate=s=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}T/.test(s) && Number.isFinite(Date.parse(s));
@@ -46,7 +56,7 @@ const columns='slug,title,excerpt,language,source_url,published_at';
 async function listing(db,lang){return (await db.prepare('SELECT '+columns+' FROM posts WHERE language=? AND published_at<=? ORDER BY published_at DESC, slug DESC LIMIT 100').bind(lang,new Date().toISOString()).all()).results||[]}
 function page(title,description,body,lang,canonical,status=200,ogType='website'){
   const fa=lang==='fa';
-  return new Response('<!doctype html><html lang="'+lang+'" dir="'+(fa?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:type" content="'+ogType+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:locale" content="'+(fa?'fa_IR':'en_US')+'"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap"><style>body{margin:0;background:#e8eef3;color:#17283a;font:17px/1.85 system-ui,sans-serif}html[lang=fa] body{font-family:Vazirmatn,Tahoma,sans-serif}main{max-width:760px;margin:32px auto;padding:24px}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#145aa0}article,.post{background:#ffffffb8;border:1px solid white;border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 6px 24px #17283a12}h1,h2{line-height:1.35;overflow-wrap:anywhere}p{overflow-wrap:anywhere}time{color:#52657a;font-size:14px}.body{white-space:pre-wrap;overflow-wrap:anywhere}.body img{display:block;max-width:100%;height:auto;border-radius:12px;margin:1rem auto} @media(max-width:600px){main{margin:12px auto;padding:14px}article,.post{padding:18px}}</style></head><body><main><nav><a href="/">'+(fa?'دسکتاپ':'Desktop')+'</a><a href="/blog'+(fa?'?lang=fa':'')+'">'+(fa?'بلاگ':'Blog')+'</a><a href="/blog'+(fa?'':'?lang=fa')+'">'+(fa?'English':'فارسی')+'</a></nav>'+body+'</main></body></html>',{status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https:; base-uri 'none'; frame-ancestors 'none'"}});
+  return new Response('<!doctype html><html lang="'+lang+'" dir="'+(fa?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:type" content="'+ogType+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:locale" content="'+(fa?'fa_IR':'en_US')+'"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap"><style>body{margin:0;background:#e8eef3;color:#17283a;font:17px/1.85 system-ui,sans-serif}html[lang=fa] body{font-family:Vazirmatn,Tahoma,sans-serif}main{max-width:760px;margin:32px auto;padding:24px}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#145aa0}article,.post{background:#ffffffb8;border:1px solid white;border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 6px 24px #17283a12}h1,h2{line-height:1.35;overflow-wrap:anywhere}p{overflow-wrap:anywhere}time{color:#52657a;font-size:14px}.body{white-space:pre-wrap;overflow-wrap:anywhere}.body .blog-heading{font-family:system-ui,sans-serif;line-height:1.35;color:#17283a;margin:1.5rem 0 .4rem}html[lang=fa] .body .blog-heading{font-family:Vazirmatn,Tahoma,sans-serif}.body img{display:block;max-width:100%;height:auto;border-radius:12px;margin:1rem auto} @media(max-width:600px){main{margin:12px auto;padding:14px}article,.post{padding:18px}}</style></head><body><main><nav><a href="/">'+(fa?'دسکتاپ':'Desktop')+'</a><a href="/blog'+(fa?'?lang=fa':'')+'">'+(fa?'بلاگ':'Blog')+'</a><a href="/blog'+(fa?'':'?lang=fa')+'">'+(fa?'English':'فارسی')+'</a></nav>'+body+'</main></body></html>',{status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https:; base-uri 'none'; frame-ancestors 'none'"}});
 }
 export async function handleBlog(request,env){
   const url=new URL(request.url),path=url.pathname,lang=url.searchParams.get('lang')==='fa'?'fa':'en',origin=env.BLOG_ORIGIN||url.origin;
