@@ -343,6 +343,7 @@
     }
   }
   function applyLanguage(){
+    updateLatestArticles();
     if(windows.has('blog') && getState('blog').open) loadBlog();
     document.documentElement.lang=language;
     document.documentElement.dataset.language=language;
@@ -464,9 +465,10 @@
       for(const technology of (project.technologies||[]).slice(0,3))tags.append(el('span','',technology));
       featured.append(tags,el('span','widget-link','Explore project ↗'));widgets.append(featured);
     }
-    const articles=button(undefined,'desktop-widget widget-articles',()=>open('blog'));
-    articles.append(el('span','widget-kicker','WRITING'),el('strong','widget-title','Latest articles'),el('span','widget-description','Read my latest technical articles'));
-    widgets.append(articles);
+    const articles=el('section','desktop-widget widget-articles');
+    articles.append(el('span','widget-kicker','WRITING'),el('strong','widget-title','Latest articles'),el('div','latest-article-list'));
+    const allArticles=button('View all articles','latest-all',()=>open('blog'));
+    articles.append(allArticles);widgets.append(articles);
     stage.append(widgets);
     windows=new Map();
     const actions=el('div','desktop-intro-actions');
@@ -516,6 +518,33 @@
     }
     container.append(document.createTextNode(text.slice(last)));
     return container;
+  }
+  let latestRequest=0;
+  async function updateLatestArticles(){
+    const host=root.querySelector('.latest-article-list');
+    if(!host)return;
+    const request=++latestRequest, fa=language==='fa';
+    const all=root.querySelector('.latest-all');
+    if(all)all.textContent=fa?'همه مقاله‌ها':'View all articles';
+    host.replaceChildren(el('span','latest-status',fa?'در حال بارگذاری…':'Loading…'));
+    try {
+      const response=await fetch('/api/blog/posts?lang='+language,{headers:{Accept:'application/json'}});
+      if(!response.ok)throw new Error('Request failed');
+      const data=await response.json();
+      if(request!==latestRequest || !host.isConnected)return;
+      if(!Array.isArray(data.posts))throw new Error('Invalid response');
+      host.replaceChildren();
+      if(!data.posts.length)host.append(el('span','latest-status',fa?'هنوز مقاله‌ای منتشر نشده است.':'No published articles yet.'));
+      for(const post of data.posts.slice(0,3)){
+        const item=button(post.title,'latest-article',()=>{open('blog');loadBlog(post.slug)});
+        item.append(el('time','latest-date',post.published_at.slice(0,10)));
+        host.append(item);
+      }
+    } catch {
+      if(request!==latestRequest || !host.isConnected)return;
+      host.replaceChildren(el('span','latest-status',fa?'بارگذاری مقاله‌ها ممکن نشد.':'Could not load articles.'));
+      host.append(button(fa?'تلاش دوباره':'Try again','latest-all',updateLatestArticles));
+    }
   }
   let blogRequest=0;
   async function loadBlog(slug) {
