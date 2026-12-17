@@ -18,11 +18,12 @@
     certifications:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 7 6-3 6 3-2-7"/>',
     contact:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>',
     terminal:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 4 3-4 3m6 0h4"/>',
+    consultation:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 4h3m-3 3h6"/>',
     blog:'<path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h6"/>',
     cv:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6"/>'
   };
-  const names = {blog:'Blog',welcome:'Welcome',experience:'Experience',projects:'Projects',skills:'Skills',education:'Education',activities:'Activities',certifications:'Certifications',contact:'Contact',terminal:'Terminal',cv:'CV.pdf'};
-  const tones = {blog:'blue',welcome:'slate',experience:'gold',projects:'blue',skills:'violet',education:'green',activities:'violet',certifications:'gold',contact:'blue',terminal:'terminal',cv:'pdf'};
+  const names = {consultation:'Consultation',blog:'Blog',welcome:'Welcome',experience:'Experience',projects:'Projects',skills:'Skills',education:'Education',activities:'Activities',certifications:'Certifications',contact:'Contact',terminal:'Terminal',cv:'CV.pdf'};
+  const tones = {consultation:'blue',blog:'blue',welcome:'slate',experience:'gold',projects:'blue',skills:'violet',education:'green',activities:'violet',certifications:'gold',contact:'blue',terminal:'terminal',cv:'pdf'};
   const state = new Map([['welcome',{open:true,x:44,y:28,max:false,z:2}]]);
   let z = 2, front = 'welcome', stage, dock, shell, windows = new Map(), clock;
   const mobile = () => window.matchMedia('(max-width:680px)').matches;
@@ -106,6 +107,7 @@
     if(!windows.has(id)) return;
     getState(id).open=true; activate(id);
     if(id==='blog') loadBlog();
+    if(id==='consultation') {const frame=windows.get(id)?.querySelector('iframe');if(frame && !frame.src)frame.src=frame.dataset.src;}
     windows.get(id).querySelector('.desktop-body')?.focus({preventScroll:true});
   }
   function hide(id) {
@@ -269,6 +271,10 @@
   "Explore repositories and recent contributions": "مشاهده مخازن و مشارکت‌های اخیر",
   "View GitHub ↗": "مشاهده گیت‌هاب ↗",
   "WRITING": "نوشته‌ها",
+  "Consultation": "مشاوره",
+  "Book a consultation": "رزرو جلسه مشاوره",
+  "Choose a time for your AI or automation project.": "زمانی برای گفت‌وگو درباره پروژه هوش مصنوعی یا اتوماسیون خود انتخاب کنید.",
+  "Open booking page in a new tab": "باز کردن صفحه رزرو در تب جدید",
   "Latest articles": "آخرین مقالات",
   "Read my latest technical articles":"مطالعه آخرین نوشته‌های فنی من",
   "Technical notes and articles coming soon.": "یادداشت‌ها و مقالات فنی به‌زودی منتشر می‌شوند.",
@@ -472,7 +478,7 @@
     stage.append(widgets);
     windows=new Map();
     const actions=el('div','desktop-intro-actions');
-    actions.append(button('Explore my work','desktop-primary',()=>open('projects')),button('Career history','desktop-secondary',()=>open('experience')),button('Ask Omid AI  ↗','desktop-secondary',()=>open('terminal')));
+    actions.append(button('Book a consultation','desktop-primary',()=>open('consultation')),button('Explore my work','desktop-secondary',()=>open('projects')),button('Career history','desktop-secondary',()=>open('experience')),button('Ask Omid AI  ↗','desktop-secondary',()=>open('terminal')));
     const evidence=el('div','desktop-evidence');
     for(const [key,title,desc] of [['experience','Professional experience','Industrial AI & data'],['projects','Selected work','Real engineering projects'],['skills','Technical expertise','AI, cloud & ML']]){
       if(!sections.has(key))continue;
@@ -497,9 +503,15 @@
     if(links && sections.has('contact')) sections.get('contact').push(links.cloneNode(true));
     for(const [key,nodes] of sections)windowFor(key,key==='skills'?decorateSkills(nodes):nodes);
     windowFor('blog',[el('div','blog-app')]);
+    const bookingUrl='https://cal.com/omid-erfanmanesh-hkw57y/ai-automation-consultation';
+    const booking=el('div','consultation-app');
+    booking.append(el('h1','','Book a consultation'),el('p','','Choose a time for your AI or automation project.'));
+    const fallback=el('a','consultation-fallback','Open booking page in a new tab');fallback.href=bookingUrl;fallback.target='_blank';fallback.rel='noopener noreferrer';
+    const frame=el('iframe','consultation-frame');frame.dataset.src=bookingUrl+'?embed=true';frame.title='Book a consultation with Omid';frame.loading='lazy';
+    booking.append(fallback,frame);windowFor('consultation',[booking]);
     dock=el('nav','desktop-dock');
     dock.setAttribute('aria-label','Application dock');
-    for(const key of ['welcome','experience','projects','skills','education','activities','certifications','blog','terminal','cv','contact'])if(sections.has(key)||key==='blog'||key==='terminal'||key==='cv')dock.append(launcher(key,''));
+    for(const key of ['welcome','experience','projects','skills','education','activities','certifications','blog','consultation','terminal','cv','contact'])if(sections.has(key)||key==='blog'||key==='consultation'||key==='terminal'||key==='cv')dock.append(launcher(key,''));
     shell.append(stage,dock);
     root.replaceChildren(shell);
     if(!windows.has(front))front=[...windows.keys()].filter(k=>getState(k).open).sort((a,b)=>getState(b).z-getState(a).z)[0]||null;
