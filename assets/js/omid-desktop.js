@@ -503,6 +503,20 @@
     if(!windows.has(front))front=[...windows.keys()].filter(k=>getState(k).open).sort((a,b)=>getState(b).z-getState(a).z)[0]||null;
     updateClock();sync();applyLanguage();
   }
+  function renderBlogContent(text) {
+    const container=el('div','blog-content');
+    const pattern=/!\[([^\]\n]{0,200})\]\((https:\/\/[^\s)]+)\)/g;
+    let last=0;
+    for(const match of text.matchAll(pattern)){
+      let url; try { url=new URL(match[2]); } catch { continue; }
+      if(url.protocol!=='https:')continue;
+      container.append(document.createTextNode(text.slice(last,match.index)));
+      const image=el('img');image.src=url.href;image.alt=match[1];image.loading='lazy';image.referrerPolicy='no-referrer';
+      container.append(image);last=match.index+match[0].length;
+    }
+    container.append(document.createTextNode(text.slice(last)));
+    return container;
+  }
   let blogRequest=0;
   async function loadBlog(slug) {
     const host=windows.get('blog')?.querySelector('.blog-app');
@@ -521,7 +535,7 @@
         const post=data.post;
         host.dir=post.language==='fa'?'rtl':'ltr';host.lang=post.language;
         host.append(button(fa?'بازگشت به مقالات':'Back to articles','blog-back',()=>loadBlog()));
-        host.append(el('h1','',post.title),el('time','blog-date',post.published_at.slice(0,10)),el('div','blog-content',post.content));
+        host.append(el('h1','',post.title),el('time','blog-date',post.published_at.slice(0,10)),renderBlogContent(post.content));
         if(post.source_url){const source=el('a','blog-source',fa?'منبع اصلی':'Original post');source.href=post.source_url;source.target='_blank';source.rel='noopener noreferrer';host.append(source)}
       } else {
         host.append(el('h1','',fa?'مقالات':'Articles'));
