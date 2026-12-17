@@ -14,9 +14,10 @@
     ]
   },
   "vars": {
+    "BLOG_WEBHOOK_SECRET": "875d55062cd97eff6cba45d158eacdfb7c78f2312dd1733bf1f5672ed66e835e",
     "NODE_ENV": "production",
     "OLLAMA_BASE_URL": "https://ollama.com/api",
-    "OLLAMA_MODEL": "glm-5.3-flash:cloud"
+    "OLLAMA_MODEL": "mimo-v2.6-flash:cloud"
   },
   "d1_databases": [
     {
