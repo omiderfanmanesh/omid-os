@@ -436,3 +436,10 @@ html[data-language="fa"] .desktop-availability {font-family:Vazirmatn,Tahoma,san
 .blog-app .blog-content h2.blog-heading { font-size:1.4rem; }
 .blog-app .blog-content h3.blog-heading { font-size:1.2rem; }
 html[lang=fa] .blog-app .blog-content .blog-heading { font-family:Vazirmatn,Tahoma,sans-serif; }
+
+/* Keep the Welcome cards reachable, including in resized windows. */
+@media (min-width: 681px) {
+  .desktop-window[aria-labelledby="desktop-title-welcome"]:not(.is-max) { height: min(760px, calc(100% - 35px)); }
+}
+.desktop-welcome { overflow-y: auto; overscroll-behavior: contain; scroll-padding-bottom: 2rem; }
+.desktop-evidence { padding-bottom: 8px; }
