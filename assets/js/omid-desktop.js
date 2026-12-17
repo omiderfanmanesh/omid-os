@@ -18,10 +18,11 @@
     certifications:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 7 6-3 6 3-2-7"/>',
     contact:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>',
     terminal:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 4 3-4 3m6 0h4"/>',
+    blog:'<path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h6"/>',
     cv:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6"/>'
   };
-  const names = {welcome:'Welcome',experience:'Experience',projects:'Projects',skills:'Skills',education:'Education',activities:'Activities',certifications:'Certifications',contact:'Contact',terminal:'Terminal',cv:'CV.pdf'};
-  const tones = {welcome:'slate',experience:'gold',projects:'blue',skills:'violet',education:'green',activities:'violet',certifications:'gold',contact:'blue',terminal:'terminal',cv:'pdf'};
+  const names = {blog:'Blog',welcome:'Welcome',experience:'Experience',projects:'Projects',skills:'Skills',education:'Education',activities:'Activities',certifications:'Certifications',contact:'Contact',terminal:'Terminal',cv:'CV.pdf'};
+  const tones = {blog:'blue',welcome:'slate',experience:'gold',projects:'blue',skills:'violet',education:'green',activities:'violet',certifications:'gold',contact:'blue',terminal:'terminal',cv:'pdf'};
   const state = new Map([['welcome',{open:true,x:44,y:28,max:false,z:2}]]);
   let z = 2, front = 'welcome', stage, dock, shell, windows = new Map(), clock;
   const mobile = () => window.matchMedia('(max-width:680px)').matches;
@@ -104,6 +105,7 @@
     if(id==='terminal') {document.getElementById('mode-terminal')?.click();return;}
     if(!windows.has(id)) return;
     getState(id).open=true; activate(id);
+    if(id==='blog') loadBlog();
     windows.get(id).querySelector('.desktop-body')?.focus({preventScroll:true});
   }
   function hide(id) {
@@ -341,7 +343,7 @@
     }
   }
   function applyLanguage(){
-    const blogLink=root.querySelector('.widget-articles');if(blogLink)blogLink.href='/blog'+(language==='fa'?'?lang=fa':'');
+    if(windows.has('blog') && getState('blog').open) loadBlog();
     document.documentElement.lang=language;
     document.documentElement.dataset.language=language;
     root.querySelectorAll('.desktop-body,.desktop-widget,.desktop-titlebar,.desktop-dock').forEach(localize);
@@ -462,8 +464,7 @@
       for(const technology of (project.technologies||[]).slice(0,3))tags.append(el('span','',technology));
       featured.append(tags,el('span','widget-link','Explore project ↗'));widgets.append(featured);
     }
-    const articles=el('a','desktop-widget widget-articles');
-    articles.href='/blog'+(language==='fa'?'?lang=fa':'');
+    const articles=button(undefined,'desktop-widget widget-articles',()=>open('blog'));
     articles.append(el('span','widget-kicker','WRITING'),el('strong','widget-title','Latest articles'),el('span','widget-description','Read my latest technical articles'));
     widgets.append(articles);
     stage.append(widgets);
@@ -493,13 +494,48 @@
     const links=sections.get('welcome').find(node=>node.classList.contains('links'));
     if(links && sections.has('contact')) sections.get('contact').push(links.cloneNode(true));
     for(const [key,nodes] of sections)windowFor(key,key==='skills'?decorateSkills(nodes):nodes);
+    windowFor('blog',[el('div','blog-app')]);
     dock=el('nav','desktop-dock');
     dock.setAttribute('aria-label','Application dock');
-    for(const key of ['welcome','experience','projects','skills','education','activities','certifications','terminal','cv','contact'])if(sections.has(key)||key==='terminal'||key==='cv')dock.append(launcher(key,''));
+    for(const key of ['welcome','experience','projects','skills','education','activities','certifications','blog','terminal','cv','contact'])if(sections.has(key)||key==='blog'||key==='terminal'||key==='cv')dock.append(launcher(key,''));
     shell.append(stage,dock);
     root.replaceChildren(shell);
     if(!windows.has(front))front=[...windows.keys()].filter(k=>getState(k).open).sort((a,b)=>getState(b).z-getState(a).z)[0]||null;
     updateClock();sync();applyLanguage();
+  }
+  let blogRequest=0;
+  async function loadBlog(slug) {
+    const host=windows.get('blog')?.querySelector('.blog-app');
+    if(!host)return;
+    const request=++blogRequest, fa=language==='fa';
+    host.dir=fa?'rtl':'ltr'; host.lang=language;
+    host.replaceChildren(el('p','blog-status',fa?'در حال بارگذاری…':'Loading…'));
+    try {
+      const url=slug?'/api/blog/posts/'+encodeURIComponent(slug):'/api/blog/posts?lang='+language;
+      const response=await fetch(url,{headers:{'Accept':'application/json'}});
+      if(!response.ok)throw new Error('Request failed');
+      const data=await response.json();
+      if(request!==blogRequest || !host.isConnected)return;
+      host.replaceChildren();
+      if(slug){
+        const post=data.post;
+        host.dir=post.language==='fa'?'rtl':'ltr';host.lang=post.language;
+        host.append(button(fa?'بازگشت به مقالات':'Back to articles','blog-back',()=>loadBlog()));
+        host.append(el('h1','',post.title),el('time','blog-date',post.published_at.slice(0,10)),el('div','blog-content',post.content));
+        if(post.source_url){const source=el('a','blog-source',fa?'منبع اصلی':'Original post');source.href=post.source_url;source.target='_blank';source.rel='noopener noreferrer';host.append(source)}
+      } else {
+        host.append(el('h1','',fa?'مقالات':'Articles'));
+        if(!data.posts.length)host.append(el('p','blog-status',fa?'هنوز مقاله‌ای منتشر نشده است.':'No published articles yet.'));
+        for(const post of data.posts){
+          const card=button(undefined,'blog-card',()=>loadBlog(post.slug));
+          card.append(el('strong','blog-card-title',post.title),el('time','blog-date',post.published_at.slice(0,10)),el('span','blog-excerpt',post.excerpt));host.append(card);
+        }
+      }
+    } catch {
+      if(request!==blogRequest || !host.isConnected)return;
+      host.replaceChildren(el('p','blog-status',fa?'بارگذاری مقالات ممکن نشد.':'Could not load articles.'));
+      host.append(button(fa?'تلاش دوباره':'Try again','blog-back',()=>loadBlog(slug)));
+    }
   }
   function updateClock() {
     if(clock)clock.textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit'}).format(new Date());
