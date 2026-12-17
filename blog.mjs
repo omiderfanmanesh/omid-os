@@ -31,7 +31,7 @@ function validated(p){
   return {slug,title,content,excerpt,language:lang,source_url,published_at:p.published_at?new Date(p.published_at).toISOString():new Date().toISOString()};
 }
 const columns='slug,title,excerpt,language,source_url,published_at';
-async function listing(db,lang){return (await db.prepare('SELECT '+columns+' FROM blog_posts WHERE language=? AND published_at<=? ORDER BY published_at DESC, slug DESC LIMIT 100').bind(lang,new Date().toISOString()).all()).results||[]}
+async function listing(db,lang){return (await db.prepare('SELECT '+columns+' FROM posts WHERE language=? AND published_at<=? ORDER BY published_at DESC, slug DESC LIMIT 100').bind(lang,new Date().toISOString()).all()).results||[]}
 function page(title,description,body,lang,canonical,status=200,ogType='website'){
   const fa=lang==='fa';
   return new Response('<!doctype html><html lang="'+lang+'" dir="'+(fa?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:type" content="'+ogType+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:locale" content="'+(fa?'fa_IR':'en_US')+'"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap"><style>body{margin:0;background:#e8eef3;color:#17283a;font:17px/1.85 system-ui,sans-serif}html[lang=fa] body{font-family:Vazirmatn,Tahoma,sans-serif}main{max-width:760px;margin:32px auto;padding:24px}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#145aa0}article,.post{background:#ffffffb8;border:1px solid white;border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 6px 24px #17283a12}h1,h2{line-height:1.35;overflow-wrap:anywhere}p{overflow-wrap:anywhere}time{color:#52657a;font-size:14px}.body{white-space:pre-wrap;overflow-wrap:anywhere} @media(max-width:600px){main{margin:12px auto;padding:14px}article,.post{padding:18px}}</style></head><body><main><nav><a href="/">'+(fa?'دسکتاپ':'Desktop')+'</a><a href="/blog'+(fa?'?lang=fa':'')+'">'+(fa?'بلاگ':'Blog')+'</a><a href="/blog'+(fa?'':'?lang=fa')+'">'+(fa?'English':'فارسی')+'</a></nav>'+body+'</main></body></html>',{status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; frame-ancestors 'none'"}});
@@ -46,7 +46,7 @@ export async function handleBlog(request,env){
     if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return json({error:'Expected application/json'},415);
     let p;try{p=validated(await boundedJSON(request))}catch{return json({error:'Invalid JSON or payload too large'},400)}
     if(!p)return json({error:'Invalid post: slug, title, content and optional language, excerpt, published_at, source_url'},400);
-    await db.prepare('INSERT INTO blog_posts (slug,title,content,excerpt,language,source_url,published_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,content=excluded.content,excerpt=excluded.excerpt,language=excluded.language,source_url=excluded.source_url,published_at=excluded.published_at').bind(p.slug,p.title,p.content,p.excerpt,p.language,p.source_url,p.published_at).run();
+    await db.prepare('INSERT INTO posts (slug,title,content,excerpt,language,source_url,published_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,content=excluded.content,excerpt=excluded.excerpt,language=excluded.language,source_url=excluded.source_url,published_at=excluded.published_at').bind(p.slug,p.title,p.content,p.excerpt,p.language,p.source_url,p.published_at).run();
     return json({ok:true,slug:p.slug,url:origin+'/blog/'+p.slug});
   }
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
@@ -59,7 +59,7 @@ export async function handleBlog(request,env){
   }
   const slug=path.slice('/blog/'.length);
   if(path.startsWith('/blog/')&&slugPattern.test(slug)){
-    const p=await db.prepare('SELECT '+columns+',content FROM blog_posts WHERE slug=? AND published_at<=?').bind(slug,new Date().toISOString()).first();
+    const p=await db.prepare('SELECT '+columns+',content FROM posts WHERE slug=? AND published_at<=?').bind(slug,new Date().toISOString()).first();
     if(!p)return page('Not found','Article not found','<h1>404</h1>',lang,origin+path,404);
     return page(p.title,p.excerpt,'<article><h1>'+esc(p.title)+'</h1><time datetime="'+esc(p.published_at)+'">'+esc(p.published_at.slice(0,10))+'</time><div class="body">'+esc(p.content)+'</div>'+(p.source_url?'<p><a rel="noopener noreferrer" href="'+esc(p.source_url)+'">'+(p.language==='fa'?'منبع اصلی':'Original post')+'</a></p>':'')+'</article>',p.language,origin+path,200,'article');
   }
