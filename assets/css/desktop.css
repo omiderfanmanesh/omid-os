@@ -430,3 +430,10 @@ html[data-language="fa"] .desktop-availability {font-family:Vazirmatn,Tahoma,san
 .latest-date { font-size:.875rem; opacity:.72; }
 .latest-status { font-size:.9rem; line-height:1.45; }
 .latest-all { border:0; background:transparent; color:#145aa0; padding:.45rem .35rem; font:inherit; text-align:start; cursor:pointer; }
+
+/* Give welcome cards enough room while preserving scroll and manual resizing. */
+@media (min-width: 681px) {
+  .desktop-window[aria-labelledby="desktop-title-welcome"]:not(.is-max) { height: min(760px, calc(100% - 35px)); }
+}
+.desktop-welcome { overflow-y: auto; overscroll-behavior: contain; scroll-padding-bottom: 2rem; }
+.desktop-evidence { padding-bottom: 8px; }
