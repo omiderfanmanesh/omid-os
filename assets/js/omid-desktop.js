@@ -507,6 +507,7 @@
   }
   function renderBlogContent(text) {
     const container=el('div','blog-content');
+    function appendText(text) {
     const pattern=/!\[([^\]\n]{0,200})\]\((https:\/\/[^\s)]+)\)/g;
     let last=0;
     for(const match of text.matchAll(pattern)){
@@ -517,6 +518,14 @@
       container.append(image);last=match.index+match[0].length;
     }
     container.append(document.createTextNode(text.slice(last)));
+    }
+    let inFence=false;
+    for(const line of text.split(/(?<=\n)/)){
+      if(/^ {0,3}(```|~~~)/.test(line))inFence=!inFence;
+      const heading=!inFence && line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*(?:\r?\n)?$/);
+      if(heading){container.append(el('h'+heading[1].length,'blog-heading',heading[2]));}
+      else appendText(line);
+    }
     return container;
   }
   let latestRequest=0;
