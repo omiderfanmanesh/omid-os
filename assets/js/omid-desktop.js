@@ -5,7 +5,12 @@
   const root = document.getElementById('visual-content');
   if (!root) return;
   const portfolio = window.OMID_OS?.portfolio || {};
-  const appArt = window.OMID_WHITESUR || {};
+  // Original app artwork for the blog and consultation, sized to match the dock.
+  const appArt = {
+    ...(window.OMID_WHITESUR || {}),
+    blog: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="cover" x2="0" y2="1"><stop stop-color="#6ac4f4"/><stop offset="1" stop-color="#1463ba"/></linearGradient><linearGradient id="sheet" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dfeaf6"/></linearGradient></defs><rect x="7" y="6" width="50" height="52" rx="12" fill="url(#cover)" stroke="#d3f0ff"/><rect x="14" y="11" width="35" height="42" rx="4" fill="url(#sheet)"/><path d="M19 11v42" stroke="#b1c9dd"/><rect x="23" y="17" width="20" height="10" rx="2" fill="#a2cde7"/><path d="M24 33h19M24 38h19M24 43h14" stroke="#6b8da9" stroke-width="2" stroke-linecap="round"/><path d="m43 43 9-9 3 3-9 9-5 2z" fill="#ffcc72" stroke="#a75e21" stroke-width="1.2"/><path d="m52 34 2-2 3 3-2 2z" fill="#ff8e69"/></svg>`,
+    consultation: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="base" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e8f4"/></linearGradient><linearGradient id="top" x2="0" y2="1"><stop stop-color="#ff987e"/><stop offset="1" stop-color="#e94e53"/></linearGradient></defs><rect x="7" y="8" width="50" height="48" rx="11" fill="url(#base)" stroke="#c4d6e5"/><path d="M7 19a11 11 0 0 1 11-11h28a11 11 0 0 1 11 11v5H7z" fill="url(#top)"/><path d="M19 6v8M45 6v8" stroke="#667e91" stroke-width="4" stroke-linecap="round"/><path d="M18 31h5m5 0h5m5 0h5M18 38h5m5 0h5m5 0h5M18 45h5m5 0h5" stroke="#a6b8c6" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="44" r="10" fill="#2589e4" stroke="#f8fcff" stroke-width="2"/><path d="M45 38v6l4 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`
+  };
   const techArt = window.OMID_DEVICON || {};
   const svgData = svg => 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   const icons = {
