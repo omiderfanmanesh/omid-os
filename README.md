@@ -166,7 +166,7 @@ OLLAMA_BASE_URL=https://ollama.com/api     # environment variable
 
 6. Add the variables to both Production and Preview if deploy previews should use AI.
 7. Deploy. Wrangler uploads `dist/` as Static Assets and `worker.mjs` serves `/api/chat`.
-8. Under **Custom domains**, add `omid-os.dev` and optionally `www.omid-os.dev`.
+8. Under **Custom domains**, add `omiderfanmanesh.ir` and optionally `www.omiderfanmanesh.ir`.
 
 For CLI deployment:
 

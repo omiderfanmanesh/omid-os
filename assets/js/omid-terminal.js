@@ -10,7 +10,7 @@
     const portfolio = (typeof OMID_OS !== 'undefined' && OMID_OS.portfolio) || {};
     const P = portfolio.profile || {};
     const VERSION = portfolio.VERSION || '1.0.0';
-    const HOST = 'omid-os.dev';
+    const HOST = 'omiderfanmanesh.ir';
 
     // DOM refs
     const bootEl = document.getElementById('boot');

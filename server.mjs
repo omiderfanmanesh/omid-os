@@ -38,7 +38,7 @@ function securityHeaders() {
         'x-content-type-options': 'nosniff',
         'referrer-policy': 'strict-origin-when-cross-origin',
         'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-        'content-security-policy': "default-src 'self'; script-src 'self' 'sha256-kt0jymrMRf4H3F6ZwmAuG2xlzujDGA3Mcl+ql8Mp+uM='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        'content-security-policy': "default-src 'self'; script-src 'self' 'sha256-su0JuKOV0wYC7JMucMjBuluoqTOy2r+QDOLnP9gP77Y='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     };
 }
 
