@@ -15,7 +15,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 
-    const VERSION = '1.1.0';
+    const VERSION = '1.1.1';
 
     const profile = {
         name: 'Omid Erfanmanesh',
@@ -43,8 +43,7 @@
             handle: 'OmidErfanmanesh',
             url: 'https://github.com/OmidErfanmanesh'
         },
-        // TODO: add personal website URL when available
-        website: null,
+        website: 'https://omiderfanmanesh.ir/',
         languages: ['English', 'Persian (Farsi)', 'Italian'],
         // vetted, CV-backed professional labels only
         roles: ['AI Engineer', 'Data Scientist', 'Data Engineer'],
@@ -61,25 +60,25 @@
     const experience = [
         {
             id: 'brembo',
-            company: 'Brembo S.p.A.',
+            company: 'Brembo S.p.A. (contract via Apply S.r.l.)',
             role: 'AI Engineer',
             start: '2026-07',
-            end: null,
-            current: true,
-            type: 'fulltime',
+            end: '2026-11',
+            current: false,
+            type: 'contract',
             location: 'Italy',
-            summary: 'Building AI solutions for engineering and manufacturing teams, with a current focus on Generative AI and modern data platforms.',
+            summary: 'Consolidated industrial image-processing and model-inference pipelines into a reusable data framework on Azure Databricks.',
             responsibilities: [
-                'Developing data pipelines and streaming applications on Azure Databricks using Apache Spark, Delta Lake and Event Hubs.',
-                'Designing LLM applications and AI agents to automate internal workflows and improve access to engineering knowledge.',
-                'Working with software, data and domain experts to turn business requirements into production-ready AI solutions.',
-                'Contributing to the design of scalable data architectures using Unity Catalog and Azure services.'
+                'Consolidated three repositories with approximately 90% shared functionality into a single reusable framework for image processing and model inference.',
+                'Designed a shared core packaged as a Python wheel, with independent Databricks Asset Bundles and configurations for each project.',
+                'Migrated legacy code to the new architecture and resolved existing bugs during migration.',
+                'Worked with Apache Spark, Delta Lake, Azure Event Hubs and Unity Catalog within the new framework.'
             ],
-            stack: ['Python', 'Azure Databricks', 'Apache Spark', 'Delta Lake', 'Azure Event Hubs', 'Unity Catalog', 'LLMs', 'AI agents']
+            stack: ['Python', 'Azure Databricks', 'Apache Spark', 'Delta Lake', 'Azure Event Hubs', 'Unity Catalog']
         },
         {
             id: 'bosch',
-            company: 'Bosch VHIT S.p.A.',
+            company: 'VHIT S.p.A. (formerly Bosch Group, now part of Weifu Group)',
             role: 'AI Engineer',
             start: '2022',
             end: '2026-06',
@@ -88,21 +87,18 @@
             location: 'Italy',
             summary: 'Shipped production AI systems for engineering knowledge and industrial computer vision.',
             responsibilities: [
-                'Shipped a RAG system on Azure used daily by ~50 engineers and operators to search 1,000 pages of technical, code and legal docs.',
-                'Built an advanced retrieval pipeline combining hybrid BM25 + vector search, reranking, query rewriting and chunk augmentation, plus a multi-agent workflow for complex cross-document queries.',
-                'Set up an evaluation loop with DeepEval, curated test sets and user feedback, replacing ad-hoc releases with measurable iteration.',
-                'Built an agentic workflow on Claude Sonnet that writes unit tests, opens PRs and triggers CI, introducing automated testing in a codebase that had none.',
-                'Built a document understanding pipeline (ingestion, OCR, LLM extraction, structured output) for invoice processing, removing manual data entry for the finance team.',
-                'Pushed adoption of MLOps practices (Docker, CI/CD, model versioning, experiment tracking) across LLM and classical ML work.',
-                'Deployed a CV model for scrap detection on the production line (~250–300 images/day), replacing a licensed solution and saving ~€12k.',
-                'Deployed a CV model for crack detection on pump surfaces, replacing manual inspection on the line.'
+                'Built an Azure-based RAG assistant used daily by about 50 engineers and operators for machine troubleshooting and training. Improved retrieval using hybrid search, reranking, query rewriting and chunk augmentation; manually validated about 100 answers against 50 PDFs.',
+                'Replaced licensed scrap-detection software with a YOLO classifier (99% F1 on the test set, 250–300 images/day, €12,000 savings). Separately used OpenCV and binary masks to detect small cracks on hydraulic pump surfaces.',
+                'Automated invoice data entry into Excel with OCR and LLMs; tested about 60 invoices from eight companies, reducing estimated processing time from 30–60 minutes to 5 minutes or less per invoice.',
+                'Developed a Claude Sonnet agent for automated unit test generation, pull requests and CI execution with a review and correction loop; tested the workflow on company repositories.',
+                'Co-developed a robotic arm with Bosch Rexroth, implementing motion planning, simulation and physical robot control with ROS 2 and MoveIt.'
             ],
-            stack: ['Python', 'Azure', 'Azure OpenAI', 'Azure AI Search', 'Claude', 'DeepEval', 'RAG', 'Vector Search', 'BM25', 'Docker', 'CI/CD', 'Computer Vision', 'MLOps']
+            stack: ['Python', 'Azure', 'Azure OpenAI', 'Azure AI Search', 'Claude', 'RAG', 'Hybrid Search', 'YOLO', 'OpenCV', 'OCR', 'CI/CD', 'ROS 2', 'MoveIt']
         },
         {
             id: 'capgemini',
             company: 'Capgemini',
-            role: 'Data Scientist (Master’s Thesis)',
+            role: 'Data Scientist (Master’s Thesis & Internship)',
             start: '2021',
             end: '2022',
             current: false,
@@ -110,8 +106,8 @@
             location: 'Italy',
             summary: null,
             responsibilities: [
-                'Trained a CNN for semantic segmentation to help UAVs identify safe emergency landing spots, then deployed it on a Jetson Nano, using pruning and quantization to fit the edge compute budget.',
-                'Built training pipelines on AWS SageMaker and designed data cleaning and augmentation strategies to improve model robustness across varying lighting, terrain and weather conditions.'
+                'Developed a U-Net model with a MobileNet backbone to identify safe emergency landing areas for drones using semantic segmentation.',
+                'Reduced model size and inference latency through pruning and quantization for deployment on NVIDIA Jetson Nano. Used AWS SageMaker for training and data augmentation.'
             ],
             stack: ['Python', 'PyTorch / TensorFlow', 'AWS SageMaker', 'Jetson Nano', 'Pruning', 'Quantization', 'Semantic Segmentation']
         }
@@ -140,9 +136,9 @@
 
     const certifications = [
         {
-            name: 'Microsoft Certified: Azure Data Engineer Associate (DP-203)',
-            issuer: 'Microsoft',
-            year: null // TODO: add year if known
+            name: 'Azure Data Engineering (DP-203 Preparation)',
+            issuer: 'Coursera',
+            year: 2023
         }
     ];
 
@@ -155,20 +151,20 @@
             start: null,
             end: null,
             summary:
-                'A Telegram bot that answers student questions about Italian regional scholarships across all 20 regions.',
+                'A Telegram bot that helps international students understand Italian university and scholarship regulations.',
             description:
-                'Combines graph-based knowledge retrieval with a multi-agent setup and Tavily web search for facts that change year to year.',
+                'Uses graph-based RAG to capture relationships between regulatory articles, seven microservices and web search as a fallback when document retrieval is unavailable.',
             role: 'Solo builder — full stack',
             responsibilities: [
                 'Built a Telegram bot (@ApplyGPTBot) for Italian regional scholarships.',
-                'Split work across specialized agents (scholarship lookup, regional eligibility, live web research), reducing hallucinations and combining structured graph data with current sources.',
+                'Reached 37 users; built an LLM evaluation suite using DeepEval and LLM-as-a-judge to identify and address retrieval issues in document tables.',
                 'Owned the full stack: data ingestion, graph construction, agent orchestration and Telegram interface.'
             ],
             architecture: [
                 'Telegram bot frontend',
                 'Graph-based knowledge store',
-                'Specialized agents for scholarship, eligibility and web research',
-                'Tavily web search integration for dynamic facts'
+                'Seven microservices',
+                'Web search fallback'
             ],
             technologies: ['Python', 'LangChain', 'Graph-based retrieval', 'Multi-agent systems', 'Tavily', 'Telegram Bot API'],
             links: [
