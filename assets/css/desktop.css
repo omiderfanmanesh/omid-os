@@ -463,3 +463,150 @@ html[lang=fa] .blog-app .blog-content .blog-heading { font-family:Vazirmatn,Taho
 .desktop-body .consultation-app h1 { font: 700 clamp(1.5rem, 2.4vw, 2rem)/1.2 system-ui, sans-serif; letter-spacing: -.025em; color: #17283a; text-shadow: none; margin: 0 0 .5rem; }
 html[lang=fa] .desktop-body .consultation-app h1 { font-family: Vazirmatn, Tahoma, sans-serif; }
 .desktop-body .consultation-frame { height: 760px; }
+
+/* Motion layer — visual mode only. Keep the existing layout and wallpaper. */
+.desktop-flow {
+  margin: 0 0 20px;
+  padding: 13px 15px 15px;
+  border: 1px solid #fff;
+  border-radius: 17px;
+  background: linear-gradient(120deg, #f8fcffdf, #e0edf7c9 55%, #e0f2ebcc);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 14px #214a6e0e;
+  clear: both;
+}
+.desktop-flow-caption {
+  font: 650 12px/1.35 system-ui, sans-serif;
+  letter-spacing: -.01em;
+  color: #35536b;
+  margin-bottom: 10px;
+}
+.desktop-flow-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(14px, 5vw, 42px) minmax(0, 1fr) clamp(14px, 5vw, 42px) minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  --flow-direction: 1;
+}
+html[data-language="fa"] .desktop-flow-track { --flow-direction: -1; }
+.desktop-flow-step {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 3px 8px;
+  border: 1px solid #ffffffeb;
+  border-radius: 12px;
+  background: #ffffffa6;
+  box-shadow: 0 3px 7px #31577a0b;
+  color: #25465e;
+  text-align: center;
+}
+.desktop-flow-mark {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  border: 1px solid #ffffffc9;
+  background: linear-gradient(145deg, #edf5ff, #d1e4fe);
+  color: #205ca6;
+  box-shadow: inset 0 1px 1px #fff, 0 2px 6px #2856821a;
+  font: 700 20px/1 system-ui, sans-serif;
+}
+.flow-retrieve .desktop-flow-mark { background: linear-gradient(145deg,#f3efff,#ded5fa); color: #6545a0; }
+.flow-answer .desktop-flow-mark { background: linear-gradient(145deg,#e9fcf0,#c9ead9); color: #19704e; }
+.desktop-flow-label {
+  font: 650 11px/1.35 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+html[data-language="fa"] .desktop-flow-caption { font-family: Vazirmatn, Tahoma, sans-serif; }
+.desktop-flow-line {
+  height: 2px;
+  border-radius: 4px;
+  background: #8caec49c;
+  position: relative;
+}
+.desktop-flow-line::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  inset-inline-start: 0;
+  height: 4px;
+  width: 44%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #5f9fe6, #a5e1f4, #5f9fe6);
+  box-shadow: 0 0 6px #5997d8a8;
+  opacity: 0;
+}
+@media (max-width: 680px) {
+  .desktop-flow { padding: 11px 9px 12px; }
+  .desktop-flow-track { gap: 3px; grid-template-columns: minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr); }
+  .desktop-flow-label { font-size: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Entry changes opacity and transform only — no animated window coordinates. */
+  .desktop-window:not([hidden]) {
+    animation: desktop-window-arrive .32s cubic-bezier(.18,.8,.25,1);
+  }
+  .desktop-dock > * {
+    animation: desktop-dock-arrive .46s cubic-bezier(.18,.8,.25,1) both;
+  }
+  .desktop-dock > :nth-child(3n+2) { animation-delay: .055s; }
+  .desktop-dock > :nth-child(3n) { animation-delay: .11s; }
+  .desktop-widget {
+    animation: desktop-widget-arrive .48s cubic-bezier(.18,.8,.25,1) both;
+  }
+  .desktop-widget:nth-child(2) { animation-delay: .08s; }
+  .desktop-widget:nth-child(3) { animation-delay: .16s; }
+  .desktop-dock .desktop-icon { transition: transform .24s cubic-bezier(.2,.82,.22,1.12); }
+  .desktop-dock button:focus-visible .desktop-icon,
+  .desktop-dock a:focus-visible .desktop-icon { transform: translateY(-4px) scale(1.05); }
+  .desktop-intro-actions button, .desktop-evidence button, .desktop-availability {
+    transition: transform .19s cubic-bezier(.2,.8,.2,1), background-color .19s, box-shadow .19s;
+  }
+  .desktop-intro-actions button:active, .desktop-evidence button:active,
+  .desktop-availability:active { transform: scale(.97); }
+  .desktop-availability .availability-dot {
+    animation: desktop-status-pulse 1.7s ease-out 2;
+  }
+  .desktop-flow.is-in-view .desktop-flow-mark { animation: desktop-flow-node 1.1s ease-in-out; }
+  .desktop-flow.is-in-view .flow-retrieve .desktop-flow-mark { animation-delay: .9s; }
+  .desktop-flow.is-in-view .flow-answer .desktop-flow-mark { animation-delay: 1.8s; }
+  .desktop-flow.is-in-view .desktop-flow-line::after { animation: desktop-flow-signal .9s ease-in-out .35s; }
+  .desktop-flow.is-in-view .desktop-flow-line:nth-child(4)::after { animation-delay: 1.25s; }
+  @keyframes desktop-window-arrive {
+    from { opacity: 0; transform: translateY(9px) scale(.989); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes desktop-dock-arrive {
+    from { opacity: 0; transform: translateY(13px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes desktop-widget-arrive {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes desktop-status-pulse {
+    from { box-shadow: 0 0 0 2px #25945d55; }
+    to { box-shadow: 0 0 0 9px #25945d00; }
+  }
+  @keyframes desktop-flow-node {
+    0%, 100% { transform: none; }
+    45% { transform: translateY(-2px) scale(1.11); }
+  }
+  @keyframes desktop-flow-signal {
+    0% { opacity: 0; transform: translateX(0); }
+    18% { opacity: 1; }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(calc(127% * var(--flow-direction))); }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .desktop-intro-actions button:hover, .desktop-evidence button:hover { transform: translateY(-2px); }
+  .desktop-intro-actions button:active, .desktop-evidence button:active { transform: scale(.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-dock button:hover .desktop-icon, .desktop-dock a:hover .desktop-icon { transform: none; }
+}
