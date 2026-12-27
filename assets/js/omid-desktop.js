@@ -30,7 +30,7 @@
   const names = {consultation:'Consultation',blog:'Blog',welcome:'Welcome',experience:'Experience',projects:'Projects',skills:'Skills',education:'Education',activities:'Activities',certifications:'Certifications',contact:'Contact',terminal:'Terminal',cv:'CV.pdf'};
   const tones = {consultation:'blue',blog:'blue',welcome:'slate',experience:'gold',projects:'blue',skills:'violet',education:'green',activities:'violet',certifications:'gold',contact:'blue',terminal:'terminal',cv:'pdf'};
   const state = new Map([['welcome',{open:true,x:44,y:28,max:false,z:2}]]);
-  let z = 2, front = 'welcome', stage, dock, shell, windows = new Map(), clock, flowObserver;
+  let z = 2, front = 'welcome', stage, dock, shell, windows = new Map(), clock;
   const mobile = () => window.matchMedia('(max-width:680px)').matches;
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -68,44 +68,6 @@
     n.append(icon(id),el('span','',names[id]));
     n.setAttribute('aria-label',id==='cv'?'Open CV PDF in new tab':'Open '+names[id]);
     return n;
-  }
-  // Illustrate the simplified RAG workflow with a compact, local motion graphic.
-  function createRagFlow() {
-    const figure=el('figure','desktop-flow');
-    figure.append(el('figcaption','desktop-flow-caption','How RAG works'));
-    const track=el('div','desktop-flow-track');
-    const steps=[['question','?','Question'],['retrieve','⌕','Retrieval'],['answer','✓','Answer']];
-    for(const [index,[kind,symbol,label]] of steps.entries()){
-      if(index){
-        const connector=el('span','desktop-flow-line');
-        connector.setAttribute('aria-hidden','true');
-        track.append(connector);
-      }
-      const step=el('div','desktop-flow-step flow-'+kind);
-      const mark=el('span','desktop-flow-mark',symbol);
-      mark.setAttribute('aria-hidden','true');
-      step.append(mark,el('span','desktop-flow-label',label));
-      track.append(step);
-    }
-    figure.append(track);
-    return figure;
-  }
-  function observeRagFlow(flow) {
-    // Animate when the illustration is actually visible (including on mobile).
-    flowObserver?.disconnect();
-    flowObserver=null;
-    if(!('IntersectionObserver' in window)){
-      flow.classList.add('is-in-view');
-      return;
-    }
-    const observer=new IntersectionObserver(entries=>{
-      if(flowObserver!==observer || !entries.some(entry=>entry.isIntersecting && entry.intersectionRatio>=.65))return;
-      flow.classList.add('is-in-view');
-      observer.disconnect();
-      flowObserver=null;
-    },{threshold:.65});
-    flowObserver=observer;
-    observer.observe(flow);
   }
   function getState(id) {
     if(!state.has(id)) {
@@ -314,10 +276,6 @@
   "Explore project ↗": "مشاهده پروژه ↗",
   "LET’S CONNECT": "ارتباط با من",
   "Open to opportunities": "آماده همکاری",
-  "How RAG works": "نحوه کار RAG",
-  "Question": "سؤال",
-  "Retrieval": "بازیابی",
-  "Answer": "پاسخ",
   "AI engineering · Data science": "مهندسی هوش مصنوعی · علم داده",
   "Get in touch ↗": "تماس با من ↗",
   "OPEN SOURCE": "متن‌باز",
@@ -551,8 +509,7 @@
     const roleline=welcome.find(n=>n.classList.contains('roleline'));
     if(roleline)welcome.splice(welcome.indexOf(roleline)+1,0,availability);
     else welcome.push(availability);
-    const ragFlow=createRagFlow();
-    welcome.push(actions,ragFlow,evidence);
+    welcome.push(actions,evidence);
     const links=sections.get('welcome').find(node=>node.classList.contains('links'));
     if(links && sections.has('contact')) sections.get('contact').push(links.cloneNode(true));
     for(const [key,nodes] of sections)windowFor(key,key==='skills'?decorateSkills(nodes):nodes);
@@ -568,7 +525,6 @@
     for(const key of ['welcome','experience','projects','skills','education','activities','certifications','blog','consultation','terminal','cv','contact'])if(sections.has(key)||key==='blog'||key==='consultation'||key==='terminal'||key==='cv')dock.append(launcher(key,''));
     shell.append(stage,dock);
     root.replaceChildren(shell);
-    observeRagFlow(ragFlow);
     if(!windows.has(front))front=[...windows.keys()].filter(k=>getState(k).open).sort((a,b)=>getState(b).z-getState(a).z)[0]||null;
     updateClock();sync();applyLanguage();
   }
